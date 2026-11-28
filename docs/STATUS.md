@@ -1,5 +1,8 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
+## Build .78 live (28 Nov 2026)
+Plugins card action buttons: Website is a clear grey button, with visible hover (lighter grey); Installer hub gets a brighter teal on hover. Site version 8f6e81a3-5f56-4650-ab93-69feb4d1b8e8. Rollback = .77 (bef32f92-6c37-4ef0-8fef-124c6c1ae377). 327 tests pass.
+
 ## Builds .76 and .77 live (28 Nov 2026)
 .76: Installer hub and Website buttons on Plugins cards are one row tall. .77: companion buttons lit green (Connected) or grey with white text (Connect). Site version bef32f92-6c37-4ef0-8fef-124c6c1ae377. Rollback = .75 (17ee63ea-1028-4b60-8800-e62df4495255). 325 tests pass. Not yet checked on the live Plugins cards in a browser.
 
