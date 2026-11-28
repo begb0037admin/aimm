@@ -1,5 +1,8 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
+## Build .79 live (28 Nov 2026)
+Icons now sit beside the label (one row) on Open Spotify, Top up, Account, vendor "source" links and Added in Plugin Tag Manager. Site version e35fcf97-94f1-47d9-9c88-dcc0d8f4c275. Rollback = .78 (8f6e81a3-5f56-4650-ab93-69feb4d1b8e8, the declared stable base). 332 tests pass.
+
 ## Build .78 live (28 Nov 2026)
 Plugins card action buttons: Website is a clear grey button, with visible hover (lighter grey); Installer hub gets a brighter teal on hover. Site version 8f6e81a3-5f56-4650-ab93-69feb4d1b8e8. Rollback = .77 (bef32f92-6c37-4ef0-8fef-124c6c1ae377). 327 tests pass.
 
