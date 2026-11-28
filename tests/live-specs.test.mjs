@@ -2,36 +2,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-
 const html=readFileSync(new URL('../standalone/assets/index.html',import.meta.url),'utf8');
-const helpers=html.slice(html.indexOf('  function mcLiveSpecsMayRun('),html.indexOf('  let mcLiveSpecsTimer='));
-const context=vm.createContext({Float32Array});
-vm.runInContext(helpers,context);
-
-test('live specs run only while capturing, visible and idle',()=>{
-  assert.equal(context.mcLiveSpecsMayRun('capturing',false,true),true);
-  for(const args of [['idle',false,true],['processing',false,true],['capturing',true,true],['capturing',false,false]]) assert.equal(context.mcLiveSpecsMayRun(...args),false);
+const helpers=html.slice(html.indexOf('  function mcLiveSpecsStage('),html.indexOf('  let mcLiveSpecsTimer='));
+const context=vm.createContext({});vm.runInContext(helpers,context);
+test('readings occur at ten, twenty and forty-five seconds then hold',()=>{
+  for(const [stage,seconds] of [[0,10],[1,20],[2,45]]){assert.equal(context.mcLiveSpecsStage(seconds-.1,stage),false);assert.equal(context.mcLiveSpecsStage(seconds,stage),true);}
+  assert.equal(context.mcLiveSpecsStage(100,3),false);
 });
-test('live samples keep only the newest bounded window',()=>{
-  const tail=context.mcLiveSpecsTail;
-  assert.deepEqual(Array.from(tail(new Float32Array([1,2,3]),new Float32Array([4,5]),4)),[2,3,4,5]);
-  assert.deepEqual(Array.from(tail(new Float32Array([1]),new Float32Array([2,3,4]),2)),[3,4]);
-  assert.deepEqual(Array.from(tail(new Float32Array([]),new Float32Array([1]),4)),[1]);
+test('audio is accumulated rather than cut to a trailing window',()=>{
+  const chunks=[];context.mcLiveSpecsAppend(chunks,new Float32Array([1,2]));context.mcLiveSpecsAppend(chunks,new Float32Array([3,4]));
+  assert.deepEqual(chunks.flatMap(x=>Array.from(x)),[1,2,3,4]);
+  assert.match(html,/refTrimCapturedSilence\(raw\)/);assert.match(html,/refAnalyse\(buffer\)/);
 });
-test('capture lifecycle stops and invalidates live work',()=>{
-  assert.match(html,/async function mcSpotifyCaptureCancel\(\)\{\s*mcLiveSpecsStop\(\)/);
-  assert.match(html,/async function refSpotifyCaptureStop\(\)\{\s*mcLiveSpecsStop\(\)/);
-  assert.match(html,/catch\(error\)\{if\(current\(\)\)\{mcLiveSpecsStop\(\)/);
-  assert.match(html,/window\.refClearFile=function\(\)\{\s*mcLiveSpecsStop\(\)/);
-  assert.match(html,/MutationObserver\(\(\)=>\{if\(!mcLiveSpecsPanel\.classList\.contains\('active'\)\)mcLiveSpecsStop\(\)/);
-  assert.match(html,/clearInterval\(mcLiveSpecsTimer\).*mcLiveSpecsGeneration\+\+/);
+test('playback starts readings, pause holds, and a new track or restart resets',()=>{
+  assert.match(html,/mcLiveSpecsPlayback\(id,data\)/);assert.match(html,/mcLiveSpecsPlayback\(uri\.startsWith/);
+  assert.match(html,/if\(data\.isPaused\)\{mcLiveSpecsPaused=true;return;\}/);
+  assert.match(html,/mcLiveSpecsTrack===id&&!restarted/);assert.match(html,/mcLiveSpecsStop\(\);mcLiveSpecsTrack=id/);
+  assert.match(html,/!mcSpotifyCompanionConnected/);
 });
-test('live specs stay separate from saved references and the source button',()=>{
-  const start=html.indexOf('    function setLive(r,buffer,classify)');
-  const live=html.slice(start,html.indexOf('    function clearLive()',start));
+test('handover and cleanup stop and acknowledge the background session',()=>{
+  assert.match(html,/const backgroundStopped=mcLiveSpecsStop\(\)/);assert.match(html,/await backgroundStopped/);
+  const section=html.slice(html.indexOf('  function mcLiveSpecsStop('),html.indexOf('  function mcSpotifyCompanionFetch'));
+  assert.match(section,/\/capture\/stop/);assert.match(section,/const ack=await mcSpotifyCompanionFetch\('\/capture\/ack'/);
+  assert.match(section,/mcLiveSpecsQueue=mcLiveSpecsQueue\.then/);assert.match(section,/if\(stage===3\)/);
+  assert.match(section,/MutationObserver/);assert.doesNotMatch(section,/localStorage|refSave|refPersist/);
+});
+test('live values cannot replace mix specs or save a reference',()=>{
+  const start=html.indexOf('    function setLive(r,buffer,classify)');const live=html.slice(start,html.indexOf('    function clearLive()',start));
   assert.match(live,/if\(mcSpecsHasStems\(\)\|\|mixAnalysis\|\|mixBuffer\|\|refBuffer\)return/);
-  assert.doesNotMatch(live,/refSave|refPersist|spotifyAnalysis\s*=|spotifyButton/);
+  assert.doesNotMatch(live,/refSave|refPersist|spotifyAnalysis\s*=/);
   assert.match(html,/spotifyButton\.disabled=stemsLoaded\|\|!spotifyAnalysis/);
-  assert.match(html,/\/capture\/chunk\?sessionId=/);
-  assert.match(html,/mcLiveSpecsPanel=document\.getElementById\('mixcheck'\)/);
 });
