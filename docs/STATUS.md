@@ -1,7 +1,7 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
-## Build .80 live (28 Nov 2026) - needs live test
-Spotify Reference "Track not found? Pick it from a list": when a song ends, the next row plays; stops at the end of the list; Close, new search or new preview cancels. One-track player kept as fallback. Site version 25a146c0-1bd6-4d3c-aeac-95d8b6efe279. Rollback = .79 (e35fcf97-94f1-47d9-9c88-dcc0d8f4c275). 337 tests pass. NOT verified against the real Spotify embed; browser autoplay may block the next song.
+## Build .80 live (28 Nov 2026) - confirmed working by Kevin
+Spotify Reference "Track not found? Pick it from a list": when a song ends, the next row plays; stops at the end of the list; Close, new search or new preview cancels. One-track player kept as fallback. Site version 25a146c0-1bd6-4d3c-aeac-95d8b6efe279. Rollback = .79 (e35fcf97-94f1-47d9-9c88-dcc0d8f4c275). 337 tests pass. Kevin tested it live on 28 Nov 2026: the next song plays by itself.
 
 ## Build .79 live (28 Nov 2026)
 Icons now sit beside the label (one row) on Open Spotify, Top up, Account, vendor "source" links and Added in Plugin Tag Manager. Site version e35fcf97-94f1-47d9-9c88-dcc0d8f4c275. Rollback = .78 (8f6e81a3-5f56-4650-ab93-69feb4d1b8e8, the declared stable base). 332 tests pass.
