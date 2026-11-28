@@ -13,8 +13,34 @@ test('each companion card has one button and a hidden live status',()=>{
     assert.equal((markup.match(/<button\b/g)||[]).length,1);
     assert.match(markup,new RegExp(`id="${status}" hidden role="status" aria-live="polite"`));
   }
-  assert.match(html, /button\[data-connected="true"\]\{background:var\(--gteal\)/);
   assert.doesNotMatch(html, /#elKeySave,#rtKeySave,\.settings-companion-connect-row button/);
+});
+
+test('companion state colours beat the Settings cascade',()=>{
+  const selector='#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect)';
+  const rule=(suffix, declarations)=>assert.ok(html.includes(selector+suffix+'{'+declarations+'}'), suffix);
+  rule(':not([data-connected="true"])','background:#3a3f45;border-color:#4a5058;color:#fff');
+  rule(':not([data-connected="true"]):is(:hover,:focus-visible):not(:disabled)','background:#4a5058;color:#fff');
+  rule('[data-connected="true"]','background:var(--gteal);border-color:var(--gteal);color:var(--gblk)');
+  rule(':not([data-connected="true"]):disabled','color:#fff!important;opacity:1!important');
+  rule('[data-connected="true"]:disabled','color:var(--gblk)!important;opacity:1!important');
+  // The three IDs and class beat the earlier Settings :is() background rule,
+  // whose most specific branch has two IDs. The disabled rule needs !important.
+  const stateAt=html.indexOf(selector);
+  assert.ok(stateAt>html.indexOf('#settings :is(button,input,select):disabled{color:var(--goff)!important;opacity:.76!important}'));
+  assert.ok(stateAt>html.indexOf('.settings-companion-connect-row button,#settingsReset #resetBtn){background:var(--g2)}'));
+  const styles=[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join('\n');
+  const stateEnd=styles.indexOf('/* H. Destructive actions:',styles.indexOf(selector));
+  assert.ok(stateEnd>0);
+  // Flag later Settings or direct companion selectors that could change the result.
+  const later=styles.slice(stateEnd).replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const match of later.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+    const [,sel,body]=match;
+    if(/(?:#settings\b|settings-companion-connect-row|#pcCompanionConnect\b|#mcSpotifyCompanionConnect\b)/.test(sel)
+       && /(?:^|[;{])\s*(?:background(?:-color|-image)?|color|opacity)\s*:/.test(body)){
+      assert.doesNotMatch(sel, /(?:settings-companion-connect-row|#pcCompanionConnect\b|#mcSpotifyCompanionConnect\b|\bbutton\b|:is\([^)]*button)/, `later rule may override companion state: ${sel.trim()}`);
+    }
+  }
 });
 
 test('audio button follows connection and busy states',()=>{

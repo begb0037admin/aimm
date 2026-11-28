@@ -2500,7 +2500,6 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #settings .settings-companion-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 #settings .settings-companion-connect-row[hidden]{display:none!important}
 #settings .settings-companion-connect-row button{min-height:42px;padding:10px 15px;border:1px solid #34383d;border-radius:7px;background:#1b1d20;color:#e8ebed;font:600 calc(var(--inv-text-scale, 1) * 12px) -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
-#settings .settings-companion-connect-row button[data-connected="true"]{background:var(--gteal);border-color:var(--gteal);color:var(--gblk)}
 #settings :is(#mcSpotifyCompanionConnectionStatus,#pcCompanionConnectionStatus){color:#aeb6bf;font-size:calc(var(--inv-text-scale, 1) * 13px)}
 #settings :is(#mcSpotifyCompanionSettingsStatus,#pcCompanionSettingsStatus){margin-top:12px;padding:12px 14px;border:1px solid #30353a;border-radius:8px;background:#16181b;color:#b9c0c8;font-size:calc(var(--inv-text-scale, 1) * 12px);line-height:1.5}
 #settings :is(#mcSpotifyCompanionSettingsStatus,#pcCompanionSettingsStatus):empty{display:none}
@@ -4434,7 +4433,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     #plugins .inv-more:hover{color:#fff}
     #plugins .inv-cards.inv-tiles-unplaced{visibility:hidden}
     #plugins .inv-actions{display:flex;gap:7px;padding:8px 10px;border-top:1px solid #292e35}
-    #plugins .inv-action{display:block;flex:1;min-width:0;padding:7px 8px;border:1px solid #303640;border-radius:6px;background:#20242a;color:#aeb7c1;text-align:center;text-decoration:none;font-size:calc(var(--inv-text-scale, 1) * 10px);font-weight:650;line-height:1.2}
+    #plugins .inv-action{display:inline-flex;flex:1;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;padding:7px 8px;border:1px solid #303640;border-radius:6px;background:#20242a;color:#aeb7c1;text-align:center;text-decoration:none;font-size:calc(var(--inv-text-scale, 1) * 10px);font-weight:650;line-height:1.2}
+    #plugins .inv-action-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #plugins .inv-action.hub{border-color:#2d725a;background:#18352d;color:#83dfb5}
     #plugins .inv-action:hover{color:#f3f6f8}
 
@@ -5081,6 +5081,13 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 
 /* G. Greyed out: dim text, same grey */
 #settings :is(button,input,select):disabled{color:var(--goff)!important;opacity:.76!important}
+
+/* Companion buttons keep their state colours through hover, focus and busy. */
+#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect):not([data-connected="true"]){background:#3a3f45;border-color:#4a5058;color:#fff}
+#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect):not([data-connected="true"]):is(:hover,:focus-visible):not(:disabled){background:#4a5058;color:#fff}
+#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect)[data-connected="true"]{background:var(--gteal);border-color:var(--gteal);color:var(--gblk)}
+#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect):not([data-connected="true"]):disabled{color:#fff!important;opacity:1!important}
+#settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect)[data-connected="true"]:disabled{color:var(--gblk)!important;opacity:1!important}
 
 /* H. Destructive actions: red text on the grey (Remove key, Reset) */
 #settings :is(#elKeyClear,#rtKeyClear,#settingsReset #resetBtn){color:#f87171}
@@ -5837,7 +5844,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-11-23.75';
+const AIMM_BUILD = '2026-11-23.77';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -9604,7 +9611,7 @@ function invRenderInventory(){
     const domain=brandDomains[normalized]||"";
     const referenceProduct=items[0]?.name||"";
     const {hubUrl,websiteUrl,websiteLabel}=resolveVendorLinks(vendor,referenceProduct);
-    const actionsHTML='<div class="inv-actions">'+(INV_SCOPE==="vendor-app"&&!INV_SYNTHETIC_PREVIEW?'<button class="inv-action" type="button" data-inv-check-vendor="'+invEsc(vendorKey)+'">Mark all '+invEsc(vendor)+' as checked</button>':"")+(hubUrl?'<a class="inv-action hub" href="'+invEsc(hubUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Open installer hub for '+invEsc(vendor)+'">Installer hub <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-external"/></svg></a>':"")+'<a class="inv-action" href="'+invEsc(websiteUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="'+invEsc(websiteLabel)+" for "+invEsc(vendor)+'">'+invEsc(websiteLabel)+' <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-external"/></svg></a></div>';
+    const actionsHTML='<div class="inv-actions">'+(INV_SCOPE==="vendor-app"&&!INV_SYNTHETIC_PREVIEW?'<button class="inv-action" type="button" data-inv-check-vendor="'+invEsc(vendorKey)+'"><span class="inv-action-label">Mark all '+invEsc(vendor)+' as checked</span></button>':"")+(hubUrl?'<a class="inv-action hub" href="'+invEsc(hubUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Open installer hub for '+invEsc(vendor)+'"><span class="inv-action-label">Installer hub</span><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-external"/></svg></a>':"")+'<a class="inv-action" href="'+invEsc(websiteUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="'+invEsc(websiteLabel)+" for "+invEsc(vendor)+'"><span class="inv-action-label">'+invEsc(websiteLabel)+'</span><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-external"/></svg></a></div>';
     const initials=String(vendor).split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"PL";
     let toneHash=0;for(let i=0;i<vendorKey.length;i++)toneHash=(toneHash*31+vendorKey.charCodeAt(i))>>>0;
     const tone=tones[toneHash%tones.length];
