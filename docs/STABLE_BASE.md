@@ -1,5 +1,28 @@
 # AIMM stable base build
 
+**Stable base: build 2026-11-23.80** (declared by Kevin, 28 Nov 2026, after he tested it live). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. Earlier stable bases (.78, .74, .69, .65) are kept below.
+
+## What is pinned (build .80)
+
+| Part | Pinned to |
+|---|---|
+| Git tag | `stable-2026-11-23.80` (commit 829d9970 on main) |
+| Worker `aimm` (the site) | version 25a146c0-1bd6-4d3c-aeac-95d8b6efe279 |
+| Worker `aimm-proxy` (relay) | version 75364b20 (unchanged since .71) |
+| Hope Primary agent_9001m42hnyrwedts40en5a5npapp | published version agtvrsn_5801m8fe8fdbegdbbj0gkcrsyqmn (unchanged since .74) |
+| Hope Backup agent_2601kqm4g7txfsvv0pkvpe02389p | same prompt as Primary (16,359 chars), 85 tools; relay only |
+| Tests | 337 Node tests pass |
+
+## What .79 and .80 added
+.79: icons sit beside the label (one row) on Open Spotify, Top up, Account, vendor source links and Added in Plugin Tag Manager. .80: in Spotify Reference "Pick it from a list", the next song plays by itself and stops at the end of the list (Kevin confirmed it works live).
+
+## How to go back to .80
+Site: `git checkout stable-2026-11-23.80` then `cd standalone && npx -y wrangler@4.161.0 deploy`, or `wrangler rollback <version id>`. Hope: nothing changed since .74.
+
+---
+
+# Previous stable base: build .78
+
 **Stable base: build 2026-11-23.78** (declared by Kevin, 28 Nov 2026). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. Earlier stable bases (.74, .69, .65) are kept below.
 
 ## What is pinned (build .78)
