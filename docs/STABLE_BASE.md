@@ -1,5 +1,28 @@
 # AIMM stable base build
 
+**Stable base: build 2026-11-23.78** (declared by Kevin, 28 Nov 2026). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. Earlier stable bases (.74, .69, .65) are kept below.
+
+## What is pinned (build .78)
+
+| Part | Pinned to |
+|---|---|
+| Git tag | `stable-2026-11-23.78` (commit f3667221 on main) |
+| Worker `aimm` (the site) | version 8f6e81a3-5f56-4650-ab93-69feb4d1b8e8 |
+| Worker `aimm-proxy` (relay) | version 75364b20 (unchanged since .71) |
+| Hope Primary agent_9001m42hnyrwedts40en5a5npapp | published version agtvrsn_5801m8fe8fdbegdbbj0gkcrsyqmn (unchanged since .74) |
+| Hope Backup agent_2601kqm4g7txfsvv0pkvpe02389p | same prompt as Primary (16,359 chars), 85 tools; relay only |
+| Tests | 327 Node tests pass |
+
+## What .75 to .78 added
+One button per companion card (lit green Connected, grey Connect with white text) on Plugin companion and Audio reference; Installer hub and Website buttons on Plugins cards are one row tall; Website is a clear grey button; both have a visible hover.
+
+## How to go back to .78
+Site: `git checkout stable-2026-11-23.78` then `cd standalone && npx -y wrangler@4.161.0 deploy`, or `wrangler rollback <version id>`. Hope: nothing changed since .74.
+
+---
+
+# Previous stable base: build .74
+
 **Stable base: build 2026-11-23.74** (declared by Kevin, 27 Nov 2026). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. The previous stable bases (.69 and .65) are kept below.
 
 ## What is pinned (build .74)
