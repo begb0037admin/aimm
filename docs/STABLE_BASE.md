@@ -1,5 +1,29 @@
 # AIMM stable base build
 
+**Stable base: build 2026-11-23.81** (declared by Kevin, 29 Nov 2026, after he tested it live). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. Earlier stable bases (.80, .78, .74, .69, .65) are kept below.
+
+## What is pinned (build .81)
+
+| Part | Pinned to |
+|---|---|
+| Git tag | `stable-2026-11-23.81` (merge commit af8a52d4 on main) |
+| Worker `aimm` (the site) | version 4aadef4b-c874-4151-a2ad-c189771db02d |
+| Worker `aimm-proxy` (relay) | version 75364b20 (unchanged since .71) |
+| Hope Primary agent_9001m42hnyrwedts40en5a5npapp | published version agtvrsn_5801m8fe8fdbegdbbj0gkcrsyqmn (unchanged since .74) |
+| Hope Backup agent_2601kqm4g7txfsvv0pkvpe02389p | same prompt as Primary (16,359 chars), 85 tools; relay only |
+| Audio Reference Companion app | no change needed for .81 |
+| Tests | 342 Node tests pass |
+
+## What .81 added
+Audio Specs fill while a Spotify song plays, with no Capture needed: first reading at about 10 s, refined at about 20 s and 45 s, then held. It uses the companion's /capture/chunk audio and the same analysis as a capture. Capture and Stop still work as before. Kevin confirmed it works live (after a hard refresh).
+
+## How to go back to .81
+Site: `git checkout stable-2026-11-23.81` then `cd standalone && npx -y wrangler@4.161.0 deploy`, or `wrangler rollback <version id>`. Hope: nothing changed since .74.
+
+---
+
+# Previous stable base: build .80
+
 **Stable base: build 2026-11-23.80** (declared by Kevin, 28 Nov 2026, after he tested it live). Treat this as the known-good starting point. Anything new is built on top of it, and if something breaks we can return to it. Earlier stable bases (.78, .74, .69, .65) are kept below.
 
 ## What is pinned (build .80)
