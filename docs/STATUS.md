@@ -1,6 +1,6 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
-## Build 2026-11-23.81 (29 Nov 2026) - LIVE, awaiting Kevin's test
+## Build 2026-11-23.81 (29 Nov 2026) - LIVE, confirmed working by Kevin (after hard refresh; his first test was an old cached page)
 Audio Specs show a steady reading while a Spotify song plays (no Capture needed): first reading ~10 s, refined ~20 s and ~45 s, then held. Uses companion /capture/chunk, same analysis as a capture. Capture hands over cleanly. Site version 4aadef4b-c874-4151-a2ad-c189771db02d. Rollback: .80 = 25a146c0-1bd6-4d3c-aeac-95d8b6efe279. Not verified with real audio.
 
 ## Build .80 live (28 Nov 2026) - confirmed working by Kevin
