@@ -2764,7 +2764,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #mixcheck.oz-mixcheck #mcSpotifyReference .mc-spotify-mark:focus-visible{outline:2px solid #6fe3ff;outline-offset:3px}
 #mixcheck.oz-mixcheck #mcSpotifyReference .mc-spotify-mark{width:50px!important;height:50px!important;flex:0 0 50px!important}
 #mixcheck.oz-mixcheck #mcSpotifyReference .mc-spotify-mark svg{width:34px!important;height:34px!important}
-#mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #405648;border-radius:10px;background:#121a15;color:#edf4ef;font-size:calc(var(--inv-text-scale, 1) * 12px)}
+#mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#edf4ef;font-size:calc(var(--inv-text-scale, 1) * 12px)}
+#mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm span,#mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm button{flex:0 0 auto;white-space:nowrap}
 #mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm[hidden]{display:none}
 #mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm button{min-height:32px;padding:0 11px;border:1px solid #405648;border-radius:7px;background:#28352d;color:#dce8df;font:inherit;font-weight:700;cursor:pointer}
 #mixcheck.oz-mixcheck .mc-spotify-disconnect-confirm button:first-of-type{background:#1db954;border-color:#1db954;color:#07150c}
@@ -4069,9 +4070,9 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
         </div>
       </div>
       <div class="mc-spotify-reference" id="mcSpotifyReference">
+        <div class="mc-spotify-disconnect-confirm" id="mcSpotifyDisconnectConfirm" role="group" aria-label="Disconnect Spotify confirmation" hidden><span>Disconnect Spotify?</span><button type="button" id="mcSpotifyDisconnectConfirmYes">Disconnect</button><button type="button" id="mcSpotifyDisconnectConfirmNo">Cancel</button></div>
         <div class="mc-spotify-identity">
           <span class="mc-spotify-mark"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.2 8.4 Q12 4.6 19.8 8.4 M5.6 12.0 Q12 8.9 18.4 12.0 M7.2 15.6 Q12 13.4 16.8 15.6"/></svg></span>
-          <div class="mc-spotify-disconnect-confirm" id="mcSpotifyDisconnectConfirm" role="group" aria-label="Disconnect Spotify confirmation" hidden><span>Disconnect Spotify?</span><button type="button" id="mcSpotifyDisconnectConfirmYes">Disconnect</button><button type="button" id="mcSpotifyDisconnectConfirmNo">Cancel</button></div>
           <span class="mc-spotify-brand"><strong>Spotify Reference</strong><span id="mcSpotifyConnectionLabel">Not connected</span></span>
         </div>
         <div class="mc-spotify-ref-controls">
@@ -5847,7 +5848,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-11-23.81';
+const AIMM_BUILD = '2026-11-23.82';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
