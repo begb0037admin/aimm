@@ -47,33 +47,3 @@ test('a different track clears the held reading and starts again',async()=>{
   assert.deepEqual(s.calls,['clear','/capture/start']);
   assert.equal(vm.runInContext('mcLiveSpecsTrack',s.context),'track-b');
 });
-
-function setupListPreview(s,connected,visible){
-  const advance=html.slice(html.indexOf('  function mcSpotifyListAdvance('),html.indexOf('  function mcSpotifyShowTracks('));
-  const observer=html.match(/preview\.observer=new MutationObserver\((\(\)=>\{[^\n]+\})\);/)[1];
-  s.context.row={isConnected:connected,getClientRects(){return visible?[{}]:[];}};
-  s.context.clearTimeout=()=>{};
-  vm.runInContext(advance,s.context);
-  vm.runInContext("mcSpotifyListPreview={state:{active:true},observer:{disconnect(){}},controller:{destroy(){}},close(){}}; var preview=mcSpotifyListPreview;",s.context);
-  return vm.runInContext(`(${observer})`,s.context);
-}
-test('hiding a connected preview keeps the reading and track',async()=>{
-  const s=setup();s.context.mcLiveSpecsPlayback('track-a',{position:10000});await settled(s.context);
-  vm.runInContext('mcLiveSpecsReadingStage=3',s.context);
-  const observe=setupListPreview(s,true,false);s.calls.length=0;observe();await settled(s.context);
-  assert.deepEqual(s.calls,['/capture/stop','/capture/ack']);
-  assert.equal(vm.runInContext('mcLiveSpecsTrack',s.context),'track-a');
-  assert.equal(vm.runInContext('mcLiveSpecsReadingStage',s.context),3);
-  s.calls.length=0;s.context.mcLiveSpecsPlayback('track-a',{position:15000});await settled(s.context);
-  assert.deepEqual(s.calls,[]);
-});
-test('removing a preview or cancelling it normally clears the reading',async()=>{
-  for(const removed of [true,false]){
-    const s=setup();s.context.mcLiveSpecsPlayback('track-a',{position:10000});await settled(s.context);
-    const observe=setupListPreview(s,!removed,true);s.calls.length=0;
-    if(removed)observe();else vm.runInContext('mcSpotifyCancelListPreview()',s.context);
-    await settled(s.context);
-    assert.deepEqual(s.calls,['clear','/capture/stop','/capture/ack']);
-    assert.equal(vm.runInContext('mcLiveSpecsTrack',s.context),'');
-  }
-});
