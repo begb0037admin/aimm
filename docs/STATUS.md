@@ -1,5 +1,8 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
+## Build .84 (30 Nov 2026) — LIVE
+Audio Specs now stay on screen when you change tab while a song from the list player is playing (.83 missed this: the hidden list player cancelled itself and cleared the specs). The list player still stops the music when the tab is hidden. Site version 9d6f7c39-22e0-46ac-9503-4fe6b7b6fe30. Rollback: .83 = cb2558a6-78f5-438f-a721-09cd1db7d427; stable base .82 = 35860579-f96c-49ec-8fbe-396e51fe78de. 346 tests pass. Not yet tested by Kevin.
+
 ## Build .83 (30 Nov 2026) — LIVE
 Audio Specs keep the last reading when you change tabs and come back to the same Spotify song (no recalibrating). A different song, new search or Capture behave as before. Site version cb2558a6-78f5-438f-a721-09cd1db7d427. Rollback: .82 = 35860579-f96c-49ec-8fbe-396e51fe78de (stable base). 347 tests pass. Not yet tested by Kevin with real playback.
 
