@@ -5848,7 +5848,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-11-23.83';
+const AIMM_BUILD = '2026-11-23.82';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -23776,10 +23776,10 @@ csInit('csPlatform');
   function mcLiveSpecsStage(seconds,stage){return stage<3&&seconds>=[10,20,45][stage];}
   function mcLiveSpecsAppend(chunks,samples){if(samples.length)chunks.push(samples);return chunks;}
   let mcLiveSpecsTimer=null,mcLiveSpecsGeneration=0,mcLiveSpecsTrack='',mcLiveSpecsPosition=null,mcLiveSpecsPaused=false;
-  let mcLiveSpecsSession='',mcLiveSpecsQueue=Promise.resolve(),mcLiveSpecsBusy=false,mcLiveSpecsReadingStage=0;
+  let mcLiveSpecsSession='',mcLiveSpecsQueue=Promise.resolve(),mcLiveSpecsBusy=false;
   function mcLiveSpecsStop(clear=true){
     clearInterval(mcLiveSpecsTimer);mcLiveSpecsTimer=null;mcLiveSpecsGeneration++;
-    if(clear){mcLiveSpecsTrack='';mcLiveSpecsPosition=null;mcLiveSpecsReadingStage=0;}
+    mcLiveSpecsTrack='';mcLiveSpecsPosition=null;
     if(clear&&window.MC_SPECS)window.MC_SPECS.clearLive();
     const session=mcLiveSpecsSession;mcLiveSpecsSession='';
     // Queue stop after any pending start, and acknowledge even a short stop.
@@ -23832,7 +23832,7 @@ csInit('csPlatform');
           let frame=0;for(const chunk of chunks)for(let i=0;i<chunk.length;i+=2){left[frame]=chunk[i];right[frame++]=chunk[i+1];}
           const buffer=refTrimCapturedSilence(raw);if(!buffer||buffer.duration<[10,20,45][stage])return;
           const analysis=await refAnalyse(buffer);if(!current())return;
-          MC_SPECS.setLive(analysis,buffer,true);stage++;mcLiveSpecsReadingStage=stage;
+          MC_SPECS.setLive(analysis,buffer,true);stage++;
           if(stage===3){
             clearInterval(mcLiveSpecsTimer);mcLiveSpecsTimer=null;chunks=[];
             // Keep the reading and track identity while releasing the companion.
@@ -23847,7 +23847,7 @@ csInit('csPlatform');
     }).catch(error=>{if(current()){mcLiveSpecsStop();console.warn('[Spotify reference] background start failed',error);}});
   }
   const mcLiveSpecsPanel=document.getElementById('mixcheck');
-  if(mcLiveSpecsPanel)new MutationObserver(()=>{if(!mcLiveSpecsPanel.classList.contains('active'))mcLiveSpecsStop(false);}).observe(mcLiveSpecsPanel,{attributes:true,attributeFilter:['class']});
+  if(mcLiveSpecsPanel)new MutationObserver(()=>{if(!mcLiveSpecsPanel.classList.contains('active'))mcLiveSpecsStop();}).observe(mcLiveSpecsPanel,{attributes:true,attributeFilter:['class']});
   function mcSpotifyCompanionFetch(path,options={}){
     return fetch(MC_REFERENCE_COMPANION_URL+path,{...options,targetAddressSpace:'loopback'});
   }
