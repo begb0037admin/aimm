@@ -21,7 +21,26 @@ test('hiding freezes the reading; same song holds and a different song restarts'
 test('hidden list cancel keeps specs; ordinary cancel clears',()=>{
   const t=setup();t.run("mcLiveSpecsTrack='one';mcSpotifyListPreview={state:{},close(){}};mcSpotifyCancelListPreview(true)");assert.equal(t.run('mcLiveSpecsTrack'),'one');assert.ok(!t.calls.includes('clear'));
   t.run('mcSpotifyListPreview={state:{},close(){}};mcSpotifyCancelListPreview()');assert.ok(t.calls.includes('clear'));
-  assert.match(html,/mcSpotifyCancelListPreview\(row\.isConnected&&!row\.getClientRects\(\)\.length\)/);
+});
+test('list observer keeps a hidden panel playing but cancels removed or hidden results',()=>{
+  const observer=html.match(/preview\.observer=new MutationObserver\((.*)\);/)[1];
+  for(const scenario of ['panel hidden','row removed','results hidden']){
+    const t=setup(),destroyed=[],row={isConnected:scenario!=='row removed',getClientRects:()=>[]};
+    t.c.row=row;t.c.preview={state:{},controller:{destroy:()=>destroyed.push(true)},close(){}};
+    t.run('mcSpotifyListPreview=preview');t.panel.active=scenario!=='panel hidden';
+    vm.runInContext(`(${observer})()`,t.c);
+    assert.equal(destroyed.length,scenario==='panel hidden'?0:1,scenario);
+    assert.equal(t.run('mcSpotifyListPreview===preview'),scenario==='panel hidden',scenario);
+  }
+});
+test('automatic advance while hidden preserves reading until the new song returns',async()=>{
+  const t=setup();t.run("mcLiveSpecsPlayback('one',{position:5000})");await t.settle();t.hide();await t.settle();t.calls.length=0;
+  const handoff=html.match(/if\(next&&next\.mcSpotifyOpenPreview\)\{(mcSpotifyCancelListPreview\([^;]+;)/)[1];
+  t.run('mcSpotifyListPreview={state:{},close(){}}');t.run(handoff);
+  t.run("mcLiveSpecsPlayback('two',{position:1000})");await t.settle();
+  assert.equal(t.run('mcLiveSpecsTrack'),'one');assert.ok(!t.calls.includes('clear'));assert.ok(!t.calls.includes('/capture/start'));
+  t.show();t.run("mcLiveSpecsPlayback('two',{position:2000})");await t.settle();
+  assert.ok(t.calls.includes('clear'));assert.ok(t.calls.includes('/capture/start'));assert.equal(t.run('mcLiveSpecsTrack'),'two');
 });
 for(const failed of ['/capture/stop','/capture/ack'])test(`queue recovers after ${failed} returns 409`,async()=>{
   let fail=true;const t=setup(async path=>path===failed&&fail?(fail=false,{ok:false,status:409}):({ok:true}));
