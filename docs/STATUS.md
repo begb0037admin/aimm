@@ -1,5 +1,8 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
+## ROLLBACK to .82 (30 Nov 2026) — LIVE
+Kevin: .83 and .84 made Audio Specs worse (they vanished on tab change and then never came back, even on new tracks). Live site rolled back to stable base .82 (version 35860579-f96c-49ec-8fbe-396e51fe78de). The .83 and .84 merges are reverted on main, so main code == .82. Tags build-2026-11-23.83/.84 are kept for reference only; do NOT redeploy them. No more patching: research and a written plan, approved by Kevin, come first (Audio Specs on tab change).
+
 ## Build .84 (30 Nov 2026) — LIVE
 Audio Specs now stay on screen when you change tab while a song from the list player is playing (.83 missed this: the hidden list player cancelled itself and cleared the specs). The list player still stops the music when the tab is hidden. Site version 9d6f7c39-22e0-46ac-9503-4fe6b7b6fe30. Rollback: .83 = cb2558a6-78f5-438f-a721-09cd1db7d427; stable base .82 = 35860579-f96c-49ec-8fbe-396e51fe78de. 346 tests pass. Not yet tested by Kevin.
 
