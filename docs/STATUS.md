@@ -1,5 +1,8 @@
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
+## Build .83 (30 Nov 2026) — LIVE
+Audio Specs keep the last reading when you change tabs and come back to the same Spotify song (no recalibrating). A different song, new search or Capture behave as before. Site version cb2558a6-78f5-438f-a721-09cd1db7d427. Rollback: .82 = 35860579-f96c-49ec-8fbe-396e51fe78de (stable base). 347 tests pass. Not yet tested by Kevin with real playback.
+
 ## Build .82 (29 Nov 2026) — LIVE
 Fixed the squeezed "Disconnect Spotify?" confirm bar: own full-width row, one-line label, both buttons fully visible. Site version 35860579-f96c-49ec-8fbe-396e51fe78de. Rollback: .81 = 4aadef4b-c874-4151-a2ad-c189771db02d (stable base).
 
