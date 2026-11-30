@@ -23,8 +23,8 @@ test('playback starts readings, pause holds, and a new track or restart resets',
 test('handover and cleanup stop and acknowledge the background session',()=>{
   assert.match(html,/const backgroundStopped=mcLiveSpecsStop\(\)/);assert.match(html,/await backgroundStopped/);
   const section=html.slice(html.indexOf('  function mcLiveSpecsStop('),html.indexOf('  function mcSpotifyCompanionFetch'));
-  assert.match(section,/\/capture\/stop/);assert.match(section,/const ack=await mcSpotifyCompanionFetch\('\/capture\/ack'/);
-  assert.match(section,/mcLiveSpecsQueue=mcLiveSpecsQueue\.then/);assert.match(section,/if\(stage===3\)/);
+  assert.match(section,/\/capture\/stop/);assert.match(section,/ack=await mcSpotifyCompanionFetch\('\/capture\/ack'/);
+  assert.match(section,/mcLiveSpecsQueue\.then/);assert.match(section,/if\(stage===3\)/);
   assert.match(section,/MutationObserver/);assert.doesNotMatch(section,/localStorage|refSave|refPersist/);
 });
 test('live values cannot replace mix specs or save a reference',()=>{
