@@ -28311,7 +28311,7 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
   container-type:inline-size;               /* tiers below follow the STRIP width, not the window (Hope rail eats width) */
   display:grid;
   grid-auto-flow:column;                    /* any number of tabs, DOM order = visual order */
-  grid-auto-columns:minmax(max-content,1fr);/* equal widths when there is room; grow to fit text only when tight; never truncate */
+  grid-auto-columns:minmax(0,1fr);          /* equal, shrinkable tracks */
   gap:var(--tab-gap);
   align-items:center;
   grid-column:1;                            /* keep the shell-grid column the old rule set */
@@ -28364,7 +28364,7 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
 @container (max-width:979px){                 /* e.g. window 1300 with the Hope rail open: strip is 872 */
   .tabs.oz-tabstrip .tab{gap:7px;padding:0 8px;font-size:calc(var(--inv-text-scale,1) * 14px)}
 }
-@container (max-width:839px){                 /* icon-only: all 7 destinations stay visible, no scrolling, no "M..." */
+@container (max-width:900px){                 /* icon-only: all 7 destinations stay visible, no scrolling, no "M..." */
   .tabs.oz-tabstrip .tab{--tab-h:48px;margin:7px 0;padding:0;gap:0}
   .tabs.oz-tabstrip .tab-label{                /* visually hidden, still the accessible name */
     position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -28384,9 +28384,13 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
  .header-top{position:relative}
  #hopeOpen{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;z-index:2}
  .container{grid-template-columns:minmax(0,1fr)}
- .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:min(86vw,360px);height:100vh !important;min-height:0 !important;max-height:100vh;display:none;z-index:1500}
+ .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:clamp(260px,30vw,340px);height:100vh !important;min-height:0 !important;max-height:100vh;display:none;z-index:1500}
  body.rail-open .container > #hopeRail{display:flex}
- .rail-head #railToggle{display:block;min-height:44px;min-width:44px;padding:0 12px}
+ .rail-head #railToggle{display:block;width:auto;height:auto;min-height:44px;min-width:44px;padding:0 12px;white-space:nowrap}
+ #hopeRail .rail-body{flex:1 1 auto;height:auto;min-height:0;overflow-y:auto}
+ #hopeRail .rail-body .aichat-layout{flex:0 0 auto;height:auto;min-height:0}
+ #hopeRail #aiChatTranscript{flex:0 0 auto;height:auto;min-height:110px;max-height:38vh;overflow-y:auto}
+ #hopeRail :is(button,select){min-height:44px}
  #mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button{min-height:54px}
  #mixcheck.oz-mixcheck .mc-spotify-reference{grid-template-columns:minmax(0,1fr) !important}
  #mixcheck.oz-mixcheck .mc-spotify-ref-controls{grid-template-columns:minmax(0,1fr) !important;gap:8px !important}
@@ -28396,14 +28400,13 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
  #mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyClear>span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none}
  #mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}
 }
-@media (min-width:1024px) and (max-width:1279px){#mixcheck.oz-mixcheck{grid-template-columns:var(--mc-rail-w) minmax(0,1fr);grid-template-areas:"head head" "transport transport" "specs analyser" "actions actions"}}
+@media (min-width:768px) and (max-width:1279px){#mixcheck.oz-mixcheck{grid-template-columns:clamp(200px,26vw,240px) minmax(0,1fr);grid-template-areas:"head head" "transport transport" "specs analyser" "actions actions"}}
 @media (min-width:1280px) and (max-width:1300px){#mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}}
 @media (max-width:1279px){
- .tabs.oz-tabstrip{grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-columns:auto}
+ .tabs.oz-tabstrip{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));grid-auto-columns:auto}
  .tabs.oz-tabstrip .tab{height:48px;margin:0;padding:0 4px;gap:5px;font-size:calc(var(--inv-text-scale,1) * 13px)}
  .tabs.oz-tabstrip .tab-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
 }
-@media (max-width:1023px){.tabs.oz-tabstrip{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button small{border:0;border-radius:0;padding:0}
 #mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button small{background:none;box-shadow:none}
 #mixcheck.oz-mixcheck #mcSpecsTitle,#mixcheck.oz-mixcheck .oz-spec-title{font-size:var(--aimm-section-title-size)}
