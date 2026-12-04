@@ -1922,6 +1922,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
      exactly like every other tab. The old rule was:
        body:has(#mixcheck.oz-mixcheck.active) .container .tabs.oz-tabstrip{margin-left:calc(var(--mc-rail-w) + var(--gutter))} */
 }
+@media (max-width:1279px){body,#hopeRail,#hopeRail #aiChatTranscript{touch-action:pan-y}}
 @media (max-width:1023px){
   .container{grid-template-columns:minmax(0,1fr);padding:12px}
   #hopeRail{position:fixed;top:0;right:0;bottom:0;width:min(86vw,360px);max-height:100vh;display:none}
@@ -23015,31 +23016,33 @@ csInit('csPlatform');
     }
     return false;
   }
-  document.addEventListener('touchstart',e=>{
-    swipe=null;
-    if(!overlayMedia.matches||e.touches.length!==1||hopeSwipeBlocked(e.target))return;
-    const touch=e.touches[0], rail=document.getElementById('hopeRail');
+  document.addEventListener('pointerdown',e=>{
+    if(swipe||!e.isPrimary||(e.pointerType==='mouse' && e.button!==0))return;
+    if(!overlayMedia.matches||hopeSwipeBlocked(e.target))return;
+    const rail=document.getElementById('hopeRail');
     const open=document.body.classList.contains('rail-open');
-    if((open && rail && rail.contains(e.target))||(!open && touch.clientX>=window.innerWidth-24))
-      swipe={id:touch.identifier,x:touch.clientX,y:touch.clientY,dx:0,dy:0,open};
-  },{passive:true});
-  document.addEventListener('touchmove',e=>{
-    if(!swipe)return;
-    if(e.touches.length!==1){swipe=null;return;}
-    const touch=Array.from(e.touches).find(t=>t.identifier===swipe.id);
-    if(touch){swipe.dx=touch.clientX-swipe.x;swipe.dy=touch.clientY-swipe.y;}
-  },{passive:true});
-  document.addEventListener('touchend',e=>{
-    if(!swipe)return;
-    const touch=Array.from(e.changedTouches).find(t=>t.identifier===swipe.id);
-    if(touch){swipe.dx=touch.clientX-swipe.x;swipe.dy=touch.clientY-swipe.y;}
-    if(overlayMedia.matches && touch && Math.abs(swipe.dx)>=60 && Math.abs(swipe.dx)>1.5*Math.abs(swipe.dy)){
-      if(!swipe.open && swipe.dx<0)setRail(true,true);
-      if(swipe.open && swipe.dx>0)setRail(false,true);
+    if((open && rail && rail.contains(e.target))||(!open && e.clientX>=window.innerWidth-24))
+      swipe={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,open};
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!swipe||e.pointerId!==swipe.id)return;
+    swipe.dx=e.clientX-swipe.x;swipe.dy=e.clientY-swipe.y;
+    if(Math.abs(swipe.dx)>5 && Math.abs(swipe.dx)>1.5*Math.abs(swipe.dy))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('pointerup',e=>{
+    if(!swipe||e.pointerId!==swipe.id)return;
+    swipe.dx=e.clientX-swipe.x;swipe.dy=e.clientY-swipe.y;
+    if(overlayMedia.matches && Math.abs(swipe.dx)>=60 && Math.abs(swipe.dx)>1.5*Math.abs(swipe.dy)){
+      if((!swipe.open && swipe.dx<0)||(swipe.open && swipe.dx>0)){
+        setRail(!swipe.open,true);
+        const suppressClick=event=>{event.preventDefault();event.stopPropagation();};
+        document.addEventListener('click',suppressClick,{capture:true,once:true});
+        setTimeout(()=>document.removeEventListener('click',suppressClick,true),500);
+      }
     }
     swipe=null;
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
+  });
+  document.addEventListener('pointercancel',e=>{if(swipe && e.pointerId===swipe.id)swipe=null;});
   // Hope is docked from 1280px and uses the on-demand overlay below that.
   // Collapse on desktop is a no-op (see the setRail guard above).
   setRail(window.matchMedia('(min-width:1280px)').matches,false);
