@@ -3446,7 +3446,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
          analyser reading is available. data-speaking="1" -> aurora (PTT
          recording), "0" -> chrome shimmer (PTT idle). -->
     <div class="hope-wave" id="hopeWave" aria-hidden="true" data-speaking="0"></div>
-    <button id="railToggle" title="Collapse Hope chat">⇥</button>
+    <button id="railToggle" type="button">Close Hope</button>
   </div>
   <div class="rail-body" id="hopeRailBody"></div>
   <div id="buildStamp"></div>
@@ -3463,6 +3463,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     <h1><span class="title-l1"><span class="brand-ai">AI</span><span class="brand-mm">MIX</span></span><span class="title-l2"><span class="brand-mm">MASTERS</span></span></h1>
     <!-- R3 (Kevin 2026-08-31): subtitle removed -->
   </div>
+  <button id="hopeOpen" type="button" onclick="toggleHopeRail(true)">Hope</button>
   <div class="header-actions">
     <select class="genre-select" id="genreSelect" title="Genre — changes which plugins are starred as top picks" style="display:none">
       <option value="hiphop">Hip-Hop</option>
@@ -5848,7 +5849,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-11-23.85';
+const AIMM_BUILD = '2026-11-23.86';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -22987,7 +22988,7 @@ csInit('csPlatform');
   const KEY='aimmHopeRail_v1';
   const layout=()=>document.querySelector('.aichat-layout');
   function setRail(open,persist){
-    if(!open && window.matchMedia('(min-width:1024px)').matches) return; /* R3: Hope rail is a permanent grid column on desktop */
+    if(!open && window.matchMedia('(min-width:1280px)').matches) return; /* R3: Hope rail is a permanent grid column on desktop */
     const railBody=document.getElementById('hopeRailBody');
     const home=document.getElementById('aichatHome');
     const el=layout();
@@ -23004,10 +23005,9 @@ csInit('csPlatform');
   window.toggleHopeRail=function(open){setRail(open,true);};
   const tg=document.getElementById('railToggle');
   if(tg)tg.addEventListener('click',()=>setRail(false,true));
-  // R3 (Kevin 2026-08-30): Hope rail is column 3 on every tab, permanently
-  // docked on desktop (>=1024px). On mobile it stays an on-demand overlay.
+  // Hope is docked from 1280px and uses the on-demand overlay below that.
   // Collapse on desktop is a no-op (see the setRail guard above).
-  setRail(window.matchMedia('(min-width:1024px)').matches,false);
+  setRail(window.matchMedia('(min-width:1280px)').matches,false);
 })();
 
 // ── REFERENCE TAB ENGINE ──
@@ -28375,6 +28375,39 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
   .tabs.oz-tabstrip .tab{transition:none}
 }
 
+
+
+/* iPad layout and Hope overlay shell. */
+#hopeOpen{display:none;min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
+#hopeOpen{background:#1b1d20;color:#cbd5e1;border:1px solid #2c3034;border-radius:999px;font-weight:650}
+@media(max-width:1279px){
+ .header-top{position:relative}
+ #hopeOpen{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;z-index:2}
+ .container{grid-template-columns:minmax(0,1fr)}
+ .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:min(86vw,360px);height:100vh !important;min-height:0 !important;max-height:100vh;display:none;z-index:1500}
+ body.rail-open .container > #hopeRail{display:flex}
+ .rail-head #railToggle{display:block;min-height:44px;min-width:44px;padding:0 12px}
+ #mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button{min-height:54px}
+ #mixcheck.oz-mixcheck .mc-spotify-reference{grid-template-columns:minmax(0,1fr) !important}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls{grid-template-columns:minmax(0,1fr) !important;gap:8px !important}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls input{grid-column:1 !important;width:100% !important;box-sizing:border-box}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyCapture,#mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyClear{width:100%;max-width:none;min-width:0;height:52px;margin:0;justify-self:stretch;border-radius:11px}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyClear::before{display:none}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyClear>span{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none}
+ #mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}
+}
+@media (min-width:1024px) and (max-width:1279px){#mixcheck.oz-mixcheck{grid-template-columns:var(--mc-rail-w) minmax(0,1fr);grid-template-areas:"head head" "transport transport" "specs analyser" "actions actions"}}
+@media (min-width:1280px) and (max-width:1300px){#mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}}
+@media (max-width:1279px){
+ .tabs.oz-tabstrip{grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-columns:auto}
+ .tabs.oz-tabstrip .tab{height:48px;margin:0;padding:0 4px;gap:5px;font-size:calc(var(--inv-text-scale,1) * 13px)}
+ .tabs.oz-tabstrip .tab-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+}
+@media (max-width:1023px){.tabs.oz-tabstrip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button small{border:0;border-radius:0;padding:0}
+#mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button small{background:none;box-shadow:none}
+#mixcheck.oz-mixcheck #mcSpecsTitle,#mixcheck.oz-mixcheck .oz-spec-title{font-size:var(--aimm-section-title-size)}
+#mixcheck.oz-mixcheck .mc-saved-target-delete{min-height:44px}
 
 /* Hope message actions */
 #hopeRail .aichat-actions-row{display:flex;align-items:center;gap:20px;margin:10px 0 0 11px}
