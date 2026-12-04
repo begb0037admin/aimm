@@ -28418,12 +28418,15 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
 /* iPad layout and Hope overlay shell. */
 @media(max-width:1279px){
  .container{grid-template-columns:minmax(0,1fr)}
- .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:clamp(260px,30vw,340px);height:100vh !important;min-height:0 !important;max-height:100vh;display:none;z-index:1500}
+ .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:clamp(260px,30vw,340px);height:100vh !important;height:100dvh !important;min-height:0 !important;max-height:none;display:none;flex-direction:column;box-sizing:border-box;touch-action:pan-y;z-index:1500}
  body.rail-open .container > #hopeRail{display:flex}
  .rail-head #railToggle{display:block;width:auto;height:auto;min-height:44px;min-width:44px;padding:0 12px;white-space:nowrap}
- #hopeRail .rail-body{flex:1 1 auto;height:auto;min-height:0;overflow-y:auto}
- #hopeRail .rail-body .aichat-layout{flex:0 0 auto;height:auto;min-height:0}
- #hopeRail #aiChatTranscript{flex:0 0 auto;height:auto;min-height:110px;max-height:38vh;overflow-y:auto}
+ #hopeRail .rail-head{flex:0 0 auto}
+ #hopeRail .rail-body{display:flex;flex-direction:column;flex:1 1 auto;height:0;min-height:0;overflow:hidden}
+ #hopeRail .rail-body .aichat-layout{display:flex;flex-direction:column;flex:1 1 auto;height:0;min-height:0;max-height:none}
+ #hopeRail #aiChatTranscript{flex:1 1 auto;height:0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+ #hopeRail .aichat-compose{flex-shrink:0}
+ #hopeRail #aiChatInput{height:clamp(44px,10vh,90px);min-height:44px;max-height:150px;box-sizing:border-box;resize:none}
  #hopeRail :is(button,select){min-height:44px}
  #mixcheck.oz-mixcheck #mcTransport .mc-workspace-modes button{min-height:54px}
  #mixcheck.oz-mixcheck .mc-spotify-reference{grid-template-columns:minmax(0,1fr) !important}
