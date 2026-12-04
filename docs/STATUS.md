@@ -1,3 +1,6 @@
+## Build .85 (4 Dec 2026) — LIVE
+Audio Specs keep the last reading when you change tab, and show it again when you come back (no clearing, no recalibrating). The list player keeps playing when you change tab. Tested in the real browser on the main and list players: frozen numbers identical on return, music kept playing. Not tested: list track auto-advancing while the tab is hidden. Site version ad460f35-4d26-4bc2-a31b-c07d496ad84a. Rollback = .82 = 35860579-f96c-49ec-8fbe-396e51fe78de.
+
 ## 2026-11-27 build 2026-11-23.71 LIVE (site 441579c5, relay 75364b20; rollback to .70 = site aaa30d32, relay 0ded71d9)
 
 ## ROLLBACK to .82 (30 Nov 2026) — LIVE
