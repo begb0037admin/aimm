@@ -3463,7 +3463,6 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     <h1><span class="title-l1"><span class="brand-ai">AI</span><span class="brand-mm">MIX</span></span><span class="title-l2"><span class="brand-mm">MASTERS</span></span></h1>
     <!-- R3 (Kevin 2026-08-31): subtitle removed -->
   </div>
-  <button id="hopeOpen" type="button" onclick="toggleHopeRail(true)">Hope</button>
   <div class="header-actions">
     <select class="genre-select" id="genreSelect" title="Genre — changes which plugins are starred as top picks" style="display:none">
       <option value="hiphop">Hip-Hop</option>
@@ -23005,6 +23004,42 @@ csInit('csPlatform');
   window.toggleHopeRail=function(open){setRail(open,true);};
   const tg=document.getElementById('railToggle');
   if(tg)tg.addEventListener('click',()=>setRail(false,true));
+  const overlayMedia=window.matchMedia('(max-width:1279px)');
+  let swipe=null;
+  function hopeSwipeBlocked(target){
+    if(!(target instanceof Element))return true;
+    if(target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return true;
+    for(let el=target;el && el!==document.body;el=el.parentElement){
+      const overflow=getComputedStyle(el).overflowX;
+      if((overflow==='auto'||overflow==='scroll') && el.scrollWidth>el.clientWidth)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',e=>{
+    swipe=null;
+    if(!overlayMedia.matches||e.touches.length!==1||hopeSwipeBlocked(e.target))return;
+    const touch=e.touches[0], rail=document.getElementById('hopeRail');
+    const open=document.body.classList.contains('rail-open');
+    if((open && rail && rail.contains(e.target))||(!open && touch.clientX>=window.innerWidth-24))
+      swipe={id:touch.identifier,x:touch.clientX,y:touch.clientY,dx:0,dy:0,open};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!swipe)return;
+    if(e.touches.length!==1){swipe=null;return;}
+    const touch=Array.from(e.touches).find(t=>t.identifier===swipe.id);
+    if(touch){swipe.dx=touch.clientX-swipe.x;swipe.dy=touch.clientY-swipe.y;}
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!swipe)return;
+    const touch=Array.from(e.changedTouches).find(t=>t.identifier===swipe.id);
+    if(touch){swipe.dx=touch.clientX-swipe.x;swipe.dy=touch.clientY-swipe.y;}
+    if(overlayMedia.matches && touch && Math.abs(swipe.dx)>=60 && Math.abs(swipe.dx)>1.5*Math.abs(swipe.dy)){
+      if(!swipe.open && swipe.dx<0)setRail(true,true);
+      if(swipe.open && swipe.dx>0)setRail(false,true);
+    }
+    swipe=null;
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
   // Hope is docked from 1280px and uses the on-demand overlay below that.
   // Collapse on desktop is a no-op (see the setRail guard above).
   setRail(window.matchMedia('(min-width:1280px)').matches,false);
@@ -28378,11 +28413,7 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
 
 
 /* iPad layout and Hope overlay shell. */
-#hopeOpen{display:none;min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}
-#hopeOpen{background:#1b1d20;color:#cbd5e1;border:1px solid #2c3034;border-radius:999px;font-weight:650}
 @media(max-width:1279px){
- .header-top{position:relative}
- #hopeOpen{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;z-index:2}
  .container{grid-template-columns:minmax(0,1fr)}
  .container > #hopeRail{position:fixed !important;inset:0 0 0 auto !important;width:clamp(260px,30vw,340px);height:100vh !important;min-height:0 !important;max-height:100vh;display:none;z-index:1500}
  body.rail-open .container > #hopeRail{display:flex}
@@ -28401,8 +28432,14 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
  #mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}
 }
 @media (min-width:768px) and (max-width:1279px){#mixcheck.oz-mixcheck{grid-template-columns:clamp(200px,26vw,240px) minmax(0,1fr);grid-template-areas:"head head" "transport transport" "specs analyser" "actions actions"}}
-@media (min-width:1280px) and (max-width:1300px){#mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}}
-@media (max-width:1279px){
+@media (min-width:1280px) and (max-width:1300px){
+ #mixcheck.oz-mixcheck .mc-spectrum-legend{flex-wrap:wrap;gap:12px}
+ #mixcheck.oz-mixcheck .mc-spotify-reference{grid-template-columns:minmax(0,1fr) !important}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls{grid-template-columns:minmax(0,1fr) !important;gap:8px !important}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls input{grid-column:1 !important;width:100% !important;box-sizing:border-box}
+ #mixcheck.oz-mixcheck .mc-spotify-ref-controls #mcSpotifyCapture{width:100%;max-width:none;min-width:0;margin:0;justify-self:stretch}
+}
+@media (max-width:1300px){
  .tabs.oz-tabstrip{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));grid-auto-columns:auto}
  .tabs.oz-tabstrip .tab{height:48px;margin:0;padding:0 4px;gap:5px;font-size:calc(var(--inv-text-scale,1) * 13px)}
  .tabs.oz-tabstrip .tab-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
