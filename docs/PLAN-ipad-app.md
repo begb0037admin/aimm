@@ -26,13 +26,14 @@ Live site (aimixmasters.com) stays on build .85. The computer browser version is
 1. Spike (small): a blank iPad app that signs in to Cloudflare Access and calls one Worker endpoint. Confirms the sign-in and the connection work.
 2. Mix Check screens: Audio Specs, Spectral Balance, Spotify Reference. Preview on the iPad first.
 3. Hope chat: scrolls the full height, message box and buttons always reachable, swipe as needed.
-4. TestFlight build for Kevin's iPad.
+4. TestFlight build for Kevin's iPad (needs the paid Developer Program).
 5. Later: other tabs, and a decision on the Mac app (one app for both, as discussed).
 
 ## Needs from Kevin before phase 1
-- An Apple Developer account (about $99 a year). Kevin signs up; agents cannot.
-- Confirm the Apple ID to use.
-- Confirm the bundle name (for example "AIMM").
+- A free Apple Account (Kevin signs up; agents cannot). This is enough to install Xcode and run the app on Kevin's own iPad (phases 1 to 3).
+- Install Xcode from the Mac App Store.
+- Confirm the Apple ID to use and the app name (for example "AIMM").
+- The paid Apple Developer Program (about $99 a year) is only needed for phase 4 (TestFlight) and any App Store release. Not needed before then.
 
 ## Risks
 - Sign-in inside an app behaves differently from a browser. Tested in phase 1.
