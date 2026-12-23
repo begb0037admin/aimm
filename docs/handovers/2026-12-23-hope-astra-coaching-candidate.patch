@@ -208,7 +208,7 @@ index 04e9ea2..b17583d 100644
            "type": "array",
            "items": {
 diff --git a/standalone/assets/index.html b/standalone/assets/index.html
-index 6485ae4..991f09f 100644
+index 6485ae4..8b82862 100644
 --- a/standalone/assets/index.html
 +++ b/standalone/assets/index.html
 @@ -3671,6 +3671,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
@@ -341,7 +341,16 @@ index 6485ae4..991f09f 100644
    console.error('[AIMM] Luna tool limit exceeded: '+availableTools.length+' tools; keeping priority tools and the earliest remaining tools (maximum '+LUNA_MAX_TOOLS+').');
    return [...availableTools.filter(t=>priority.has(t.name)),...availableTools.filter(t=>!priority.has(t.name))].slice(0,LUNA_MAX_TOOLS);
  }
-@@ -17039,29 +17082,151 @@ async function hopeUsageSpeak(reply,turnId,options={}){
+@@ -16854,7 +16897,7 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
+     if(!ticketResponse.ok){const detail=await ticketResponse.json().catch(()=>({}));throw new Error(detail.error||'Could not prepare the secure speech connection.');}
+     const ticketData=await ticketResponse.json();
+     stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+-    const wsUrl=new URL('/api/hope/stt/stream',location.href);
++    const wsUrl=new URL(ticketData.stream_url||'/api/hope/stt/stream',location.href);
+     wsUrl.protocol=wsUrl.protocol==='https:'?'wss:':'ws:';
+     wsUrl.searchParams.set('ticket',ticketData.ticket);
+     socket=new WebSocket(wsUrl);
+@@ -17039,39 +17082,186 @@ async function hopeUsageSpeak(reply,turnId,options={}){
  }
  
  // Explicit opt-in only: keep all established chat and voice paths unchanged.
@@ -373,7 +382,7 @@ index 6485ae4..991f09f 100644
 +  }
 +  return best;
 +}
-+function hopeIsQueueListeningRequest(text){return /^(?:hope[, ]+)?(?:(?:can|could|would) you )?(?:please )?(?:listen to (?:my mix|this mix|the current mix) and (?:update|refresh) (?:my |the )?fix queue|analy[sz]e (?:my mix|this mix|the current mix|my stems)(?: and (?:update|refresh) (?:my |the )?fix queue)?)[.!?]?$/i.test(text.trim());}
++function hopeIsQueueListeningRequest(text){const q=String(text||'').trim();if(/\b(?:do not|don['’]t|without)\s+(?:listen|analy[sz]e|update|refresh)\b/i.test(q)||/\b(?:spotify|reference track|reference capture)\b/i.test(q))return false;const command=q.match(/^(?:hope[,!: ]+)?(?:(?:can|could|would|will) you[, ]+)?(?:please[, ]+)?(analy[sz]e|assess|review|listen to|have a listen to|take a listen to|check) (?:my |this |the (?:current |loaded |uploaded |entire |full )?)?(mix|stems|loaded audio|uploaded audio|audio|full song|song|track)(?=\b)/i);if(!command)return false;if(/\b(?:this (?:part|section)|at (?:the |my )?playhead|from here|at this point|where (?:i am|i['’]m) playing)\b/i.test(q))return false;return /^(?:analy[sz]e|assess|review|check)$/i.test(command[1])||/\b(?:update|refresh|review|reassess)\b[^.!?]{0,40}\bfix queue\b/i.test(q)||/\b(?:strongest|loudest|densest|sustained)\b/i.test(q);}
 +function hopePlayListeningTarget(text){
 +  const m=String(text||'').trim().match(/^(?:hope[, ]+)?(?:(?:can|could|would) you )?(?:please )?play (?:the )?(full song|vocals only|instrumental|drums?(?: (?:and|\+) bass)?|bass|vocals?|guitar|keys|piano|other|it|this part|this section|that there|from here)[, ]+and (?:listen(?: to (?:it|that|this part))?|tell me what you hear)(?:[.!?]|$)/i);
 +  return m?m[1].toLowerCase():null;
@@ -393,7 +402,7 @@ index 6485ae4..991f09f 100644
 +}
  function hopeIsListeningRequest(text){
 -  return /^(?:hope[, ]+)?(?:please )?listen to (?:my mix|my stems|this stem|this mix|the selected stems|the current mix)(?:[.!?]|$| and (?:tell me|describe))/i.test(text.trim());
-+  return hopeIsQueueListeningRequest(text)||!!hopePlayListeningTarget(text)||!!hopeNamedListeningTarget(text)||/^(?:hope[, ]+)?(?:(?:can|could|would) you )?(?:please )?listen to (?:my mix|my stems|this stem|this mix|the selected stems|the current mix|this part(?: of (?:the|my) song)?|this section|the part I(?:’|')m playing)(?:[.!?]|$| and (?:tell me|describe))/i.test(text.trim());
++  return hopeIsQueueListeningRequest(text)||!!hopePlayListeningTarget(text)||!!hopeNamedListeningTarget(text)||/^(?:hope[, ]+)?(?:(?:can|could|would) you )?(?:please )?listen to (?:my mix|my stems|this stem|this mix|the loaded audio|the uploaded audio|the selected stems|the current mix|this part(?: of (?:the|my) song)?|this section|the part I(?:’|')m playing)(?:[.!?]|$| and (?:tell me|describe))/i.test(text.trim());
 +}
 +// One listener for typed chat, Deepgram/Luna voice and the candidate client tool.
 +async function hopeRunListeningRequest(text,signal){
@@ -425,6 +434,25 @@ index 6485ae4..991f09f 100644
 +    }
 +
 +  return {ok:true,reply,queue_updated:refreshQueue&&hasFixes,source:excerpt.label,start:excerpt.start,duration:excerpt.duration,selection:excerpt.selection};
++}
++// Follow a verified full-mix assessment with one conversational offer.
++let hopeCoachingOffer=null;
++function hopeOfferCoachingNext(){
++  const d=window.mcFixQueue?.breakdownData();
++  if(!d?.fileSignature)return '';
++  hopeCoachingOffer={signature:d.fileSignature,rev:d.analysisRev};
++  return '\n\nWould you like a relevant lesson from my library, or shall we plan a MixBus chain together?';
++}
++function hopeTakeCoachingChoice(text){
++  const offer=hopeCoachingOffer;hopeCoachingOffer=null;
++  if(!offer)return null;
++  const d=window.mcFixQueue?.breakdownData();
++  if(d?.fileSignature!==offer.signature||d?.analysisRev!==offer.rev)return null;
++  const q=String(text||'').trim().replace(/[.!?]+$/,'').replace(/^hope[, ]+/i,'').trim();
++  if(/^(?:no(?: thanks)?|not now|later|stop)$/i.test(q))return null;
++  if(/^(?:yes(?: please)?|sure|okay|ok|go ahead|(?:the )?(?:first|lesson|video|library)(?: one| please)?|(?:show|find|give) me (?:a |the )?(?:relevant )?(?:lesson|video)(?: please)?)$/i.test(q))return 'lesson';
++  if(/^(?:(?:the )?(?:second|mix\s*bus(?: chain)?|plugin chain|chain)(?: one| please)?|(?:yes[, ]+)?(?:let['’]s (?:do|plan|go through)|show me|plan) (?:the |a )?(?:mix\s*bus(?: chain)?|plugin chain|chain)(?: please)?)$/i.test(q))return 'chain';
++  return null;
  }
  async function hopeListenInChat(text,options){
    if(AICHAT.busy)return;
@@ -448,8 +476,12 @@ index 6485ae4..991f09f 100644
 -  }catch(e){reply='I could not listen to that audio: '+(e.message||'unknown error');aichatStatus(reply,'err');}
 -  finally {AICHAT.busy=false;if(send)send.disabled=false;}
 -  AICHAT.history.push({role:'ai',content:reply,source:options.source||'chat'});aichatRender();aichatSave();
++    const thought=document.createElement('div');thought.className='aichat-msg ai thinking';
++    thought.innerHTML='<div class="who">Hope</div><div class="body"><span class="aichat-thinking-label">Listening</span><span class="aichat-thinking-dots"><span></span><span></span><span></span></span></div>';
++    document.getElementById('aiChatTranscript')?.appendChild(thought);aichatScrollToBottom();
++    controller.signal.addEventListener('abort',()=>thought.remove(),{once:true});
 +    const result=await hopeRunListeningRequest(text,controller.signal);
-+    reply=result.reply;
++    reply=result.reply+(result.queue_updated?hopeOfferCoachingNext():'');
 +    aichatStatus(result.queue_updated?'Fix Queue listening assessment ready':'Listening report ready','ok');
 +    AICHAT.history.push({role:'ai',content:reply,source:options.source||'chat',kind:'astra-listen',analysisRev:window.mcFixQueue?.breakdownData()?.analysisRev});aichatRender();aichatSave();
 +    if(options.speakReply&&turnId===HOPE_USAGE_VOICE.turnId&&!controller.signal.aborted){
@@ -488,7 +520,7 @@ index 6485ae4..991f09f 100644
 +      aichatStatus('Hope is listening to the strongest sustained passage…','busy');
 +      const result=await hopeRunListeningRequest('Hope, listen to my mix and update my Fix Queue',controller.signal);
 +      if(controller.signal.aborted)return;
-+      AICHAT.history.push({role:'ai',content:result.reply,source:'chat',kind:'astra-listen',analysisRev:now.analysisRev});aichatRender();aichatSave();
++      AICHAT.history.push({role:'ai',content:result.reply+(result.queue_updated?hopeOfferCoachingNext():''),source:'chat',kind:'astra-listen',analysisRev:now.analysisRev});aichatRender();aichatSave();
 +      aichatStatus(result.queue_updated?'Fix Queue listening assessment ready':'Listening report ready','ok');
 +    }catch(e){if(e.name!=='AbortError')aichatStatus('Automatic listening unavailable. Try an explicit listening request.','err');}
 +    finally{
@@ -505,7 +537,20 @@ index 6485ae4..991f09f 100644
  async function hopeUsageSendLunaTurn(options={}){
    if(AICHAT.busy)return;
    const input=document.getElementById('aiChatInput');
-@@ -17092,8 +17257,8 @@ async function hopeUsageSendLunaTurn(options={}){
+   const text=String(input?.value||'').trim();
+   const pendingImage=AICHAT.pendingImage;
+   if(!text&&!pendingImage)return;
++  const coachingChoice=!pendingImage?hopeTakeCoachingChoice(text):null;
+   if(!pendingImage&&hopeIsListeningRequest(text))return hopeListenInChat(text,options);
+   let imageUrl='';
+   if(pendingImage){try{imageUrl=await aimmAiFitImage(pendingImage.dataUrl);}catch(e){aichatStatus(e.message||'Luna could not read the screenshot.','err');return;}}
+-  if(HOPE_KB_DECISION.question!==text)hopeWebSearchBeginTurn(text);
++  const coachingQuestion=coachingChoice==='lesson'?'Find a relevant lesson in my library using the current Astra listening and Fix Queue; read the actual transcript, recommend just one lesson and explain the connection. Offer to cue it. Do not change my MixBus.':coachingChoice==='chain'?'Plan a virtual MixBus plugin chain using the current Astra listening and measured Fix Queue. Search and read a relevant library lesson, verify installed and licensed plugins via inventory_search, suggest conservative settings. Do not add plugins or change MixBus; ask whether I want you to build the proposed chain.':text;
++  if(HOPE_KB_DECISION.question!==coachingQuestion)hopeWebSearchBeginTurn(coachingQuestion);
+   const userMsg={role:'user',content:text||'(see attached image)',source:options.source||'voice'};
+   if(pendingImage){userMsg.image={...pendingImage};AICHAT.pendingImage=null;renderAiChatImagePreview();}
+   AICHAT.history.push(userMsg);input.value='';aichatRender();aichatSave();
+@@ -17092,12 +17282,14 @@ async function hopeUsageSendLunaTurn(options={}){
    let ctxBlock='';
    try{
      const ctx=buildContextSummary();
@@ -514,9 +559,16 @@ index 6485ae4..991f09f 100644
 +    const compact={genre:ctx.genre,genre_label:ctx.genre_label,platform:ctx.platform,platform_label:ctx.platform_label,chain:ctx.chain,meters:ctx.meters,flagged_symptoms:ctx.flagged_symptoms,plugins_inventory:ctx.plugins_inventory,active_tab:activeTabId(),listening_evidence:ctx.listening_evidence,listening_comparison:/\b(?:compare|previous|before|after|revision|revised|improved|changes)\b/i.test(text)?ctx.listening_comparison:null};
 +    ctxBlock='\n\n=== COMPACT LIVE AIMM STATE ===\n'+JSON.stringify(compact)+'\nUse get_context when Kev asks about detailed measurements, stem selection, playback or Fix Queue. Use plugin lookup tools before recommending or applying a plugin.\n'+HOPE_LISTENING_COACH_RULES;
    }catch(e){ctxBlock='\n\n(workbench context unavailable: '+(e.message||e)+')';}
-   const availableTools=options.noTools?[]:hopeUsageSelectTools(text);
+-  const availableTools=options.noTools?[]:hopeUsageSelectTools(text);
++  const allowedAdviceTools=new Set(['get_context','search_yt_knowledge','read_yt_knowledge','inventory_search','inventory_summary','get_library','list_plugins','vocal_favorites_read']);
++  const availableTools=options.noTools?[]:hopeUsageSelectTools(coachingQuestion).filter(t=>!coachingChoice||allowedAdviceTools.has(t.name));
    const turnTools=hopeUsageLimitLunaTools(availableTools);
-@@ -17119,9 +17284,10 @@ async function hopeUsageSendLunaTurn(options={}){
+   const tools=turnTools.map(t=>({type:'function',name:t.name,description:t.description,parameters:t.input_schema,strict:false}));
++  if(coachingChoice&&history.length)history[history.length-1].content=coachingQuestion;
+   if(pendingImage){
+     const last=history[history.length-1];
+     if(last)last.content=[{type:'input_text',text:String(last.content||'See attached screenshot.')},{type:'input_image',image_url:imageUrl}];
+@@ -17119,9 +17311,10 @@ async function hopeUsageSendLunaTurn(options={}){
      if(flush&&speechRemainder.trim()){enqueueSpeech(speechRemainder);speechRemainder='';}
    };
    try{
@@ -529,7 +581,16 @@ index 6485ae4..991f09f 100644
        if(!response.ok){
          const status=response.type==='opaqueredirect'?401:response.status;
          throw Object.assign(new Error(hopeChatRequestFailure(status)),{status});
-@@ -17451,7 +17617,7 @@ async function buildDashboardDigest(){
+@@ -17141,7 +17334,7 @@ async function hopeUsageSendLunaTurn(options={}){
+         setLabel(hopeToolThinkingLabel(call.name));
+         let executed;
+         try{
+-          executed=await hopeUsageExecuteLunaCall(call,{signal:abort.signal,onStatus:label=>aichatStatus(label+'…','busy')});
++          executed=coachingChoice&&!allowedAdviceTools.has(call.name)?{args:{},result:{ok:false,reason:'This coaching turn is advice only.'}}:await hopeUsageExecuteLunaCall(call,{signal:abort.signal,onStatus:label=>aichatStatus(label+'…','busy')});
+         }finally{setLabel('Thinking');}
+         const {args,result}=executed;
+         webSearchRequests+=Number(result&&result.web_search_requests)||0;
+@@ -17451,7 +17644,7 @@ async function buildDashboardDigest(){
  // Tools added after the original bulk registration. This retained helper
  // registers any that are missing — idempotent (reuses same-name workspace
  // tools, append-only PATCH of the agent's tool_ids).
@@ -538,7 +599,7 @@ index 6485ae4..991f09f 100644
  async function registerInboxTool(){
    const sts=document.getElementById('regInboxToolStatus');
    const set=(m,ok)=>{if(sts){sts.textContent=m;sts.className='rt-key-status'+(ok===true?' ok':ok===false?' err':'');}};
-@@ -17643,6 +17809,27 @@ function hopeLibraryVideoIdsError(ids,max){
+@@ -17643,6 +17836,27 @@ function hopeLibraryVideoIdsError(ids,max){
    }
    return '';
  }
@@ -566,7 +627,7 @@ index 6485ae4..991f09f 100644
  async function handleToolCall(name,args){
    try{
      args=args||{};
-@@ -17655,7 +17842,7 @@ async function handleToolCall(name,args){
+@@ -17655,7 +17869,7 @@ async function handleToolCall(name,args){
        return await executeAichatTool(name, args || {});
      }
      switch(name){
@@ -575,7 +636,7 @@ index 6485ae4..991f09f 100644
        case 'snapshots_list':return {ok:true,snapshots:(STATE.journal||[]).map(e=>({id:e.id,title:e.subject||'Untitled snapshot',type:e.type||'snapshot',created_at:e.ts,has_workbench:!!(e.workbenchSnapshot?.chain||e.chain)}))};
        case 'snapshots_read':{
          const e=(STATE.journal||[]).find(x=>x.id===args.id);if(!e)return {ok:false,reason:'Snapshot not found.'};
-@@ -17964,6 +18151,10 @@ async function handleToolCall(name,args){
+@@ -17964,6 +18178,10 @@ async function handleToolCall(name,args){
          const publisherIdentity=label=>{const key=resolvePubKey('',label);return key==='other'?'other:'+invNorm(label):key;};
          const catalog=new Set(allPlugins().map(plugin=>invNorm(plugin.n)+'|'+publisherIdentity(PUBS[plugin.p]?.[0]||plugin.pLabel||plugin.p)));
          const results=groups.slice(offset,offset+limit).map(({group,updateStatus,latest,duplicate})=>({name:group.name,publisher:group.vendor,formats:Array.from(group.formats).sort(),versions:Array.from(group.versions).sort(),category:group.category||null,format_records:group.records,update_status:updateStatus,favorite:invIsFavorite(group.name,group.vendor),...(latest?{latest_version:latest}:{}),...(duplicate?{duplicate:true}:{}),mixbus_catalog_match:catalog.has(invNorm(group.name)+'|'+publisherIdentity(group.vendor))}));
@@ -586,7 +647,7 @@ index 6485ae4..991f09f 100644
          return {ok:true,query,format:format||null,status:status||null,total:groups.length,offset,limit,has_more:offset+results.length<groups.length,results,synthetic:INV_SYNTHETIC_PREVIEW,source:INV_SYNTHETIC_PREVIEW?'synthetic preview sample — not an installed local scan':'local AIMM scan in this browser'};
        }
        case 'inventory_summary':{
-@@ -18065,6 +18256,7 @@ async function handleToolCall(name,args){
+@@ -18065,6 +18283,7 @@ async function handleToolCall(name,args){
          const scanned=invBuildGroups(INV_SCAN_ROWS).filter(group=>invNorm(group.name)===normName&&(!publisher||invNorm(group.vendor)===invNorm(publisher)));
          if(scanned.length!==1){const candidates=scanned.map(group=>group.vendor);throw new Error(scanned.length?'The scanned name is ambiguous. Specify one exact publisher: '+candidates.join(', ')+'.':'That exact plug-in is not present in the current local local AIMM scan. No MixBus changes were made.');}
          const group=scanned[0];
@@ -594,7 +655,7 @@ index 6485ae4..991f09f 100644
          if(args.confirmed!==true)return {ok:true,needs_confirmation:true,summary:'Add '+group.name+' ('+group.vendor+') to the '+bus+' MixBus at stage '+stage+'.',count:1};
          const publisherIdentity=label=>{const key=resolvePubKey('',label);return key==='other'?'other:'+invNorm(label):key;},groupPublisherIdentity=publisherIdentity(group.vendor);
          const existing=allPlugins().find(plugin=>invNorm(plugin.n)===normName&&publisherIdentity(PUBS[plugin.p]?.[0]||plugin.pLabel||plugin.p)===groupPublisherIdentity);
-@@ -18079,6 +18271,15 @@ async function handleToolCall(name,args){
+@@ -18079,6 +18298,15 @@ async function handleToolCall(name,args){
          const verified=await hopeStoredState(state=>JSON.stringify(state.chain?.[bus]||[])===JSON.stringify(STATE.chain[bus])&&(!!existing||state.customPlugins?.some(p=>p.n===plugin.n&&p.p===plugin.p)));
          return verified?{ok:true,bus,plugin:plugin.n,publisher:group.vendor,added_to_library:!existing,stage:entry.s,position,chain:STATE.chain[bus].map((entry,index)=>`${index+1}. ${entry.n}`),message:'Added the scanned plug-in to MixBus.'}:{ok:false,reason:'Installed plug-in addition could not be verified in saved MixBus state.'};
        }
@@ -610,7 +671,7 @@ index 6485ae4..991f09f 100644
        case 'set_stem_selection':{
          const api=window.mcStemAnalysis;
          const transport=window.mcTransport;
-@@ -18086,10 +18287,17 @@ async function handleToolCall(name,args){
+@@ -18086,10 +18314,17 @@ async function handleToolCall(name,args){
          if(!api||typeof api.snapshot!=='function'||typeof api.setSelection!=='function')throw new Error('Stem selection is not available in this session.');
          const snap=api.snapshot(),rows=Array.isArray(snap.sessionStems)?snap.sessionStems:[];
          const available=rows.filter(s=>s.status==='ok');
@@ -630,7 +691,7 @@ index 6485ae4..991f09f 100644
          const selectionAction=['set','add','remove','clear'].includes(action);
          if(selectionAction&&action!=='clear'&&!Array.isArray(args.tracks))throw new Error('tracks must be an array of loaded stem names.');
          if(action==='play'&&args.tracks!==undefined&&!Array.isArray(args.tracks))throw new Error('tracks must be an array of loaded stem names.');
-@@ -18124,6 +18332,7 @@ async function handleToolCall(name,args){
+@@ -18124,6 +18359,7 @@ async function handleToolCall(name,args){
            else next=before.filter(key=>!requested.includes(key));
            changed=before.length!==next.length||before.some((key,i)=>key!==next[i]);
            if(changed&&!api.setSelection(next))throw new Error('The stem selection could not be applied. No selection change was confirmed.');
@@ -638,7 +699,7 @@ index 6485ae4..991f09f 100644
          }
          switch(action){
            case 'play':operationResult=await transport.play();if(!operationResult)throw new Error('There is no decoded mix available to play. Load a WAV or aligned stems in Mix Check first.');break;
-@@ -18138,9 +18347,10 @@ async function handleToolCall(name,args){
+@@ -18138,9 +18374,10 @@ async function handleToolCall(name,args){
            if(eq&&!eq.classList.contains('active')){EL.suppressNextTabChange=true;eq.click();}
          }
          const after=api.snapshot(),selected=after.sessionStems.filter(s=>s.selected),byKey=new Map(after.sessionStems.map(s=>[s.key,s.trackName]));
@@ -652,7 +713,7 @@ index 6485ae4..991f09f 100644
        }
        case 'save_preset':{
          // Voice-driven save. Bus defaults to "all" so a casual "save this" captures the whole session.
-@@ -18172,6 +18382,7 @@ async function handleToolCall(name,args){
+@@ -18172,6 +18409,7 @@ async function handleToolCall(name,args){
            const candidates=allPlugins().map(p=>{const hay=p.n.toLowerCase();return{n:p.n,score:qw.filter(w=>hay.includes(w)).length};}).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.n);
            throw new Error(`Plugin "${args.plugin}" is NOT in Kev's library. Closest matches he might own: ${candidates.join(', ')}. If none of those are right, call add_custom_plugin first.`);
          }
@@ -660,7 +721,7 @@ index 6485ae4..991f09f 100644
          const entry={n:pl.n,p:pl.p,s:pl.s};
          if(args.position!=null){
            const idx=Math.max(0,Math.min(args.position-1,STATE.chain[bus].length));
-@@ -18270,6 +18481,7 @@ async function handleToolCall(name,args){
+@@ -18270,6 +18508,7 @@ async function handleToolCall(name,args){
          const bus=args.bus;const arr=STATE.chain[bus];if(!arr)throw new Error('Unknown bus: '+bus);
          const idx=resolveChainIdx(bus,args);
          if(idx<0)throw new Error('Plugin not on '+bus+' bus. Current chain: '+(arr.length?arr.map((p,i)=>`${i+1}. ${p.n}`).join(', '):'(empty)')+'. Add it with add_plugin_to_bus first.');
@@ -668,7 +729,7 @@ index 6485ae4..991f09f 100644
          const text=(args.settings||'').trim();
          if(text)arr[idx].notes=text;else delete arr[idx].notes;
          delete arr[idx].notesOrig;
-@@ -18747,7 +18959,7 @@ async function handleToolCall(name,args){
+@@ -18747,7 +18986,7 @@ async function handleToolCall(name,args){
            let truncated = false;
            if (result.length > MAX_BYTES) { result = result.slice(0, MAX_BYTES) + '\n\n[truncated]'; truncated = true; }
            const readResult = {
@@ -677,7 +738,7 @@ index 6485ae4..991f09f 100644
              channel: knownVideo.channel,
              query: q,
              chunks_matched: hits.length,
-@@ -18764,7 +18976,7 @@ async function handleToolCall(name,args){
+@@ -18764,7 +19003,7 @@ async function handleToolCall(name,args){
          let truncated = false;
          if (result.length > MAX_BYTES) { result = result.slice(0, MAX_BYTES) + '\n\n[truncated]'; truncated = true; }
          const readResult = {
@@ -686,7 +747,7 @@ index 6485ae4..991f09f 100644
            channel: knownVideo.channel,
            total_chunks: knownVideo.chunks,
            note: 'Showing first 3 chunks — pass a query to find specific content.',
-@@ -19065,6 +19277,7 @@ async function handleToolCall(name,args){
+@@ -19065,6 +19304,7 @@ async function handleToolCall(name,args){
          return{ok:true,topic:topic,placed:'transcript',copy_button:true,sources_added:sources.length};
        }
        case 'mark_fix_applied':{
@@ -694,7 +755,7 @@ index 6485ae4..991f09f 100644
          if(buildSelectedStemAnalysisState())throw new Error('A source stem is selected. mark_fix_applied changes only the full-mix queue; use the source track Fix Queue controls for stem progress.');
          // R3 Step 7 (Markey) + board item 15. Advance the Fix Queue when Kev
          // says he's handled the current fix. Same window.mcFixQueue.markApplied
-@@ -19944,8 +20157,8 @@ async function elStart(startOptions={}){
+@@ -19944,8 +20184,8 @@ async function elStart(startOptions={}){
      // research material is retrieved through tools only when the question needs it.
      // Keep call-start context small: no duplicate long prompt, full plugin list,
      // research digest, or app manual. Detailed information stays available by tool.
@@ -705,7 +766,7 @@ index 6485ae4..991f09f 100644
      const initialStemVoiceState = {target:buildSelectedStemAnalysisState()?'stem':'mix',context:buildHopeVoiceMixContextBlock()};
      // Preserve a small amount of durable user context without resending the
      // entire profile dossier on every call.
-@@ -25883,6 +26096,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25883,6 +26123,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      let rev=0;                  // analysisRev — bumps on every derive()/recompute()
      let lastR=null;             // last analysis object seen (for recompute/breakdownData)
      let hopeAnswers={};         // successful explanations for this analysis revision
@@ -713,7 +774,7 @@ index 6485ae4..991f09f 100644
      let hopeInflight=new Set();
      let hopeFailed=new Map();
      const cbs=[];               // onChange subscribers
-@@ -25914,7 +26128,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25914,7 +26155,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      }
      function hopeFingerprint(it,move=groundedMove(it)){return JSON.stringify([it.title,it.why,move]);}
      function restoreHope(){
@@ -722,7 +783,7 @@ index 6485ae4..991f09f 100644
        try{const saved=JSON.parse(localStorage.getItem(HOPE_LS)||'null');
          if(saved&&saved.sig===sig&&saved.rev===rev&&saved.answers&&typeof saved.answers==='object')hopeAnswers=saved.answers;
        }catch(_){}
-@@ -25927,7 +26141,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25927,7 +26168,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        const move=String(generated||it.move||'').trim();
        return /^(?:ask hope|analysing|move_pending)\b/i.test(move)?'':move;
      }
@@ -749,7 +810,7 @@ index 6485ae4..991f09f 100644
 +      const wanted=new Set(snap.fixes.map(x=>x.id)),next={};
 +      for(const n of notes){
 +        if(!n||!wanted.delete(n.id)||!['agree','refine','defer'].includes(n.verdict)||typeof n.note!=='string'||!n.note.trim()||n.note.length>1200)return false;
-+        next[n.id]={text:'Astra · '+n.verdict+' · listened '+excerpt.start.toFixed(1)+'–'+(excerpt.start+excerpt.duration).toFixed(1)+'s: '+n.note.trim()};
++        next[n.id]={model:'gpt-6.3-astra',text:'Hope · '+n.verdict+' · listened '+excerpt.start.toFixed(1)+'–'+(excerpt.start+excerpt.duration).toFixed(1)+'s: '+n.note.trim()};
 +      }
 +      if(wanted.size)return false;
 +      listeningAnswers=next;render();
@@ -761,7 +822,7 @@ index 6485ae4..991f09f 100644
        const saved=hopeAnswers[it.id];
        if(saved&&saved.fingerprint===hopeFingerprint(it))return saved.text;
        if(hopeFailed.has(it.id))return hopeFailed.get(it.id).message;
-@@ -25948,7 +26193,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25948,7 +26220,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        return error;
      }
      async function explainSelected(it){
@@ -770,7 +831,7 @@ index 6485ae4..991f09f 100644
        const move=groundedMove(it);
        const fingerprint=hopeFingerprint(it,move);
        if(hopeAnswers[it.id]?.fingerprint===fingerprint)return;
-@@ -26293,7 +26538,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26293,7 +26565,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
          loudnessVsTarget:{ lufsI: hasLi?Math.round(li*10)/10:null, targetLufs: target, deltaDb: deltaDb, plr: plr, verdict: verdict },
          tonalBalanceDeltas:{ low: bandDelta(20,250), mid: bandDelta(250,4000), high: bandDelta(4000,20000) },
          transientRead:{ character: character, crestDb: crest, note: note },
@@ -779,7 +840,7 @@ index 6485ae4..991f09f 100644
        };
      }
  
-@@ -26315,7 +26560,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26315,7 +26587,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        h+='</div><div class="mcq-transport" data-stem-transport></div></div><div class="mcq-detail" data-id="'+esc(it.id)+'"><h3 class="mcq-title">'+esc(it.title)+(state==='dismissed'?'<span class="mcq-skipped"> · skipped</span>':'')+'</h3>';
        h+='<div class="mcq-section"><span class="mcq-section-label">What we measured</span>'+esc(it.why)+'</div>';
        const note=hopeText(it);
@@ -788,7 +849,7 @@ index 6485ae4..991f09f 100644
        h+='</div></div>';
        const focused=document.activeElement;
        const transportFocus=focused?.closest('[data-stem-transport]')&&host.contains(focused)
-@@ -26342,7 +26587,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26342,7 +26614,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      return { derive, recompute, onChange, list:publicList, current, selected, select, render,
               previous:()=>navigate(-1), next:()=>navigate(1), selectedIndex, status,
               markApplied, unmarkApplied, mostRecentlyApplied, mostRecentlyDismissed, dismiss, restore,
@@ -797,7 +858,16 @@ index 6485ae4..991f09f 100644
    })();
    window.MC_FIXQUEUE=MC_FIXQUEUE;
    // The EXACT §4 contract surface — Markey's Step 7 is built against this.
-@@ -27132,6 +27377,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26540,7 +26812,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+       } catch(_){}
+       // 1) immediate — Hope's read from the real numbers (local compose now,
+       //    upgraded in place when the KB-grounded call resolves).
+-      MC_FIXMOVES.pushRead(d, list);
++      if(!hopeAutoListeningEnabled())MC_FIXMOVES.pushRead(d, list);
+       // 2) KB-grounded read and per-fix moves for the Fix Queue panel.
+       MC_FIXMOVES.generate(d, list);
+       // 3) feed the fresh Mix Check state to a live voice call + nudge the read.
+@@ -27132,6 +27404,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      refAvg=null;refAvgLastPlayhead=null;stemLiveSpectrumCache.clear();stemPlaybackSpectrumBuild();
      stemRenderRows();
    }
@@ -828,7 +898,7 @@ index 6485ae4..991f09f 100644
    function stemApplySelection(keys){
      const rows=(stemSession||[]).filter(s=>s.status==='ok'),valid=new Set(rows.map(s=>s.key));
      if(!Array.isArray(keys)||keys.some(key=>!valid.has(key)))return false;
-@@ -27144,8 +27413,10 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27144,8 +27440,10 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      stemSpectrumBuildAuditionGroup();
      stemReviewEmit('selected');return true;
    }
@@ -840,7 +910,7 @@ index 6485ae4..991f09f 100644
      select(key){
        if(key!==null&&!(stemSession||[]).some(s=>s.key===key&&s.status==='ok'))return false;
        const next=key===null?[]:(stemAuditionKeys.includes(key)?stemAuditionKeys.filter(k=>k!==key):[...stemAuditionKeys,key]);
-@@ -27586,9 +27857,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27586,9 +27884,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
  
    // Native music input uses only decoded user-imported mix/stem buffers.
    // Never read a Spotify/system capture, microphone, or saved reference.
@@ -859,7 +929,7 @@ index 6485ae4..991f09f 100644
      if(stemSession){
        const single=/this stem/i.test(question);
        const group=/the selected stems/i.test(question);
-@@ -27596,13 +27876,16 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27596,13 +27903,16 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
          group?stemSession.filter(s=>stemAuditionKeys.includes(s.key)&&s.status==='ok'&&s.buffer):stemPlaybackRows().filter(s=>s.buffer);
        if(single&&chosen.length!==1)throw Error('Select the stem you want Hope to hear.');
        if(!chosen.length)throw Error('Select loaded stems in Mix Check first.');
@@ -878,7 +948,7 @@ index 6485ae4..991f09f 100644
      const frames=Math.floor(Math.min(20,longest-start)*rate);
      if(frames<rate/2)throw Error('The selected audio excerpt is too short.');
      const ctx=new OfflineAudioContext(2,frames,rate);
-@@ -27617,7 +27900,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27617,7 +27927,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      str(0,'RIFF');v.setUint32(4,ab.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,rate,true);v.setUint32(28,rate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,frames*4,true);
      for(let i=0;i<frames;i++){v.setInt16(44+i*4,Math.max(-32768,Math.min(32767,Math.round(left[i]*scale*32767))),true);v.setInt16(46+i*4,Math.max(-32768,Math.min(32767,Math.round(right[i]*scale*32767))),true);}
      const bytes=new Uint8Array(ab);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
@@ -916,7 +986,7 @@ index 4f3c209..bde42ac 100644
    ['/api/hope/ai', { path: '/hope/ai', maxBytes: 100_000,
      validate: body => typeof body.system === 'string' && (hopeText(body.user) ||
 diff --git a/tests/fix-queue-navigation.test.mjs b/tests/fix-queue-navigation.test.mjs
-index 1476620..b7724ee 100644
+index 1476620..eb5e0dc 100644
 --- a/tests/fix-queue-navigation.test.mjs
 +++ b/tests/fix-queue-navigation.test.mjs
 @@ -249,3 +249,22 @@ test('most recently completed fix follows marking order across reloads and undo'
@@ -936,17 +1006,17 @@ index 1476620..b7724ee 100644
 + assert.equal(queue.applyListeningAssessment(snap,notes.slice(0,1),{start:4,duration:20}),false);
 + assert.equal(queue.applyListeningAssessment(snap,[notes[0],notes[0]],{start:4,duration:20}),false);
 + assert.equal(queue.applyListeningAssessment(snap,notes,{start:4,duration:20}),true);
-+ for(const id of ids){queue.select(id);assert.match(host.innerHTML,/Astra · refine · listened 4.0–24.0s/);assert.match(host.innerHTML,/Recheck the low-end separation/);}
++ for(const id of ids){queue.select(id);assert.match(host.innerHTML,/Hope · refine · listened 4.0–24.0s/);assert.match(host.innerHTML,/Recheck the low-end separation/);}
 + assert.equal(queue.status(ids[0]),'done');assert.equal(queue.status(ids[1]),'pending');
 + assert.deepEqual(Array.from(queue.list(),x=>x.why),fixtures.map(x=>x.why));
 + queue.recompute(r);assert.equal(queue.applyListeningAssessment(snap,notes,{start:4,duration:20}),false);
-+ assert.doesNotMatch(host.innerHTML,/Astra · refine/);
++ assert.doesNotMatch(host.innerHTML,/Hope · refine/);
 +});
 diff --git a/tests/hope-astra-listen.test.mjs b/tests/hope-astra-listen.test.mjs
-index 954f074..e9cdd25 100644
+index 954f074..026fe57 100644
 --- a/tests/hope-astra-listen.test.mjs
 +++ b/tests/hope-astra-listen.test.mjs
-@@ -43,7 +43,20 @@ test('upstream refusal or incomplete result is not presented as actual listening
+@@ -43,7 +43,31 @@ test('upstream refusal or incomplete result is not presented as actual listening
  test('only deliberate chat command routes to listener; current normal route and imported PCM remain in place',()=>{
   const html=readFileSync(new URL('../standalone/assets/index.html',import.meta.url),'utf8');
   const fn=html.match(/function hopeIsListeningRequest\(text\)\{[\s\S]*?\n\}/)[0];
@@ -962,13 +1032,24 @@ index 954f074..e9cdd25 100644
 + assert.equal(isListen('Hope, can you listen to this part of the song and tell me what you think?'),true);
 + assert.equal(isListen('Hope, listen to this section'),true);
 + assert.equal(isListen('Hope, can you analyse my mix?'),true);
++ const isQueue=Function(queueFn+';return hopeIsQueueListeningRequest;')();
++ for(const natural of [
++  'Hope, analyze this mix using the strongest sustained section. Tell me the likely style and main mix issues, then update the Fix Queue.',
++  'Hope, listen to the loaded audio and update the Fix Queue.',
++  'Could you please review my mix and tell me what needs fixing?',
++  'Hope, assess the current mix, give me your thoughts and refresh my Fix Queue.',
++  'Listen to this mix and tell me what you hear, then update the Fix Queue.',
++ ]) {assert.equal(isListen(natural),true,natural);assert.equal(isQueue(natural),true,natural);}
++ for(const unrelated of ['How do I analyze my mix?', 'Do not analyze my mix', 'Analyze the Spotify reference track', 'Hope, play the instrumental', 'Hope, show me the Fix Queue', 'Hope, listen to this section'])assert.equal(isQueue(unrelated),false,unrelated);
++ assert.equal(isListen('Hope, listen to the loaded audio'),true);
++
 + assert.equal(isListen('Hope, play the instrumental and listen to it'),true);
 + assert.equal(isListen('Hope, play that there and listen'),true);
 + assert.equal(isListen('Hope, play the instrumental'),false);
   assert.equal(isListen('Hope, listen to my mix'),true);
   assert.equal(isListen('listen to this stem and tell me what you hear'),true);
   assert.equal(isListen('what is sidechain compression?'),false);
-@@ -55,3 +68,116 @@ test('only deliberate chat command routes to listener; current normal route and
+@@ -55,3 +79,130 @@ test('only deliberate chat command routes to listener; current normal route and
   assert.match(html,/window.hopeImportedMusicExcerpt=async function/);
   assert.match(html,/if\(mcSpotifyIsPlaying\|\|mcSpotifyUsingCompanion\|\|LIVE.active\)throw/);
  });
@@ -1030,7 +1111,7 @@ index 954f074..e9cdd25 100644
 + let current={fileSignature:'trackA',analysisRev:1},enabled=false,requests=0,sequence=0,change;
 + const timers=new Map(),events={};
 + const checkbox={get checked(){return enabled;},addEventListener:(name,fn)=>{change=fn;}};
-+ const sandbox={document:{getElementById:id=>id==='hopeAutoListen'?checkbox:{disabled:false}},window:{mcFixQueue:{breakdownData:()=>current},addEventListener:(event,fn)=>events[event]=fn},setTimeout:fn=>{timers.set(++sequence,fn);return sequence;},clearTimeout:id=>timers.delete(id),AbortController,AICHAT:{busy:false,history:[]},aichatStatus(){},aichatRender(){},aichatSave(){},hopeRunListeningRequest:async()=>{requests++;return {reply:'Audio report',queue_updated:true};}};
++ const sandbox={document:{getElementById:id=>id==='hopeAutoListen'?checkbox:{disabled:false}},window:{mcFixQueue:{breakdownData:()=>current},addEventListener:(event,fn)=>events[event]=fn},setTimeout:fn=>{timers.set(++sequence,fn);return sequence;},clearTimeout:id=>timers.delete(id),AbortController,AICHAT:{busy:false,history:[]},aichatStatus(){},aichatRender(){},aichatSave(){},hopeRunListeningRequest:async()=>{requests++;return {reply:'Audio report',queue_updated:true};},hopeOfferCoachingNext:()=> ' Offer lesson or chain.'};
 + vm.runInNewContext(section,sandbox);
 + const dispatch=()=>events['aimm:analysis-complete']({detail:current});
 + const flush=async()=>{const next=[...timers.values()];timers.clear();for(const f of next)await f();};
@@ -1084,6 +1165,20 @@ index 954f074..e9cdd25 100644
 + const full={listening_evidence:{findings:[{assessment:'Heard masking'}]},mix_check:{breakdown:{loudness_vs_target:{lufsI:-19.9}},spectral_balance:{spectrum:points,target_corridor:{label:'Reference',curve_points:points}},stem_sources:[{track_name:'Bass',measurements:{lufs:-22},spectrum:points,spectrum_without_selected:points}],fix_queue:{all:[{id:'#01',why:'-19.9 LUFS'}]}},selected_stem_analysis:{track_name:'Bass',measurements:{lufs:-22},all_sources:[{spectrum:points}]}};
 + const c=compact(full);assert.ok(JSON.stringify(c).length<3000);assert.equal(c.mix_check.breakdown.loudness_vs_target.lufsI,-19.9);assert.equal(c.mix_check.stem_sources[0].measurements.lufs,-22);assert.equal(c.listening_evidence.findings[0].assessment,'Heard masking');
 + assert.match(html,/return hopeListeningChainTurn\(\)\|\|revisionReview\?hopeListeningChainContext\(ctx\):ctx/);
++});
++
++test('successful mix assessment offers a conversational next step with revision-bound choices and no write tools',()=>{
++ const html=readFileSync(new URL('../standalone/assets/index.html',import.meta.url),'utf8');
++ const src=html.slice(html.indexOf('let hopeCoachingOffer=null;'),html.indexOf('async function hopeListenInChat('));
++ let d={fileSignature:'mix',analysisRev:1};
++ const {offer,choose}=Function('window',src+';return {offer:hopeOfferCoachingNext,choose:hopeTakeCoachingChoice};')({mcFixQueue:{breakdownData:()=>d}});
++ assert.match(offer(),/lesson.*MixBus chain/);assert.equal(choose('yes please'),'lesson');
++ offer();assert.equal(choose('MixBus chain please'),'chain');
++ offer();assert.equal(choose('not now'),null);
++ offer();d={fileSignature:'other',analysisRev:2};assert.equal(choose('yes'),null);
++ offer();assert.equal(choose('tell me the tempo'),null);assert.equal(choose('yes'),null);
++ assert.match(html,/const allowedAdviceTools=new Set\(\['get_context','search_yt_knowledge','read_yt_knowledge'/);
++ assert.match(html,/coachingChoice&&!allowedAdviceTools.has\(call.name\)/);
 +});
 diff --git a/tests/luna-tools-full.test.mjs b/tests/luna-tools-full.test.mjs
 index cd3af05..0bb87cb 100644
