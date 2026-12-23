@@ -1,5 +1,5 @@
 diff --git a/standalone/assets/index.html b/standalone/assets/index.html
-index ffef046..9ed8476 100644
+index ffef046..6485ae4 100644
 --- a/standalone/assets/index.html
 +++ b/standalone/assets/index.html
 @@ -5848,7 +5848,7 @@ window.AimmLocalPlayer={attach};
@@ -49,7 +49,7 @@ index ffef046..9ed8476 100644
    let imageUrl='';
    if(pendingImage){try{imageUrl=await aimmAiFitImage(pendingImage.dataUrl);}catch(e){aichatStatus(e.message||'Luna could not read the screenshot.','err');return;}}
    if(HOPE_KB_DECISION.question!==text)hopeWebSearchBeginTurn(text);
-@@ -27559,6 +27584,39 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27559,6 +27584,41 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      await refApplyLoadedBuffer(buf,{name:file.name,size:file.size,lastModified:file.lastModified,bits});
    };
  
@@ -60,7 +60,9 @@ index ffef046..9ed8476 100644
 +    let buffers, label;
 +    if(stemSession){
 +      const single=/this stem/i.test(question);
-+      const chosen=single?stemSession.filter(s=>s.key===stemSelectedKey&&s.status==='ok'&&s.buffer):stemPlaybackRows().filter(s=>s.buffer);
++      const group=/the selected stems/i.test(question);
++      const chosen=single?stemSession.filter(s=>s.key===stemSelectedKey&&s.status==='ok'&&s.buffer):
++        group?stemSession.filter(s=>stemAuditionKeys.includes(s.key)&&s.status==='ok'&&s.buffer):stemPlaybackRows().filter(s=>s.buffer);
 +      if(single&&chosen.length!==1)throw Error('Select the stem you want Hope to hear.');
 +      if(!chosen.length)throw Error('Select loaded stems in Mix Check first.');
 +      buffers=chosen.map(s=>s.buffer);label=chosen.map(s=>s.label||s.fileName).join(' + ').slice(0,300);
@@ -109,10 +111,10 @@ index 37c40fa..4f3c209 100644
        (Array.isArray(body.tools) && body.tools.length <= LUNA_MAX_TOOLS && body.tools.every(tool => hopeObject(tool) && hopeText(tool.type)))) }],
 diff --git a/tests/hope-astra-listen.test.mjs b/tests/hope-astra-listen.test.mjs
 new file mode 100644
-index 0000000..36d2465
+index 0000000..954f074
 --- /dev/null
 +++ b/tests/hope-astra-listen.test.mjs
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,57 @@
 +import assert from 'node:assert/strict';
 +import {readFileSync} from 'node:fs';
 +import {test} from 'node:test';
@@ -163,6 +165,8 @@ index 0000000..36d2465
 + assert.equal(isListen('listen to this stem and tell me what you hear'),true);
 + assert.equal(isListen('what is sidechain compression?'),false);
 + assert.equal(isListen('how do I listen to my mix?'),false);
++ assert.equal(isListen('Hope, listen to the selected stems'),true);
++ assert.match(html,/group\?stemSession\.filter\(s=>stemAuditionKeys\.includes\(s\.key\)/);
 + assert.equal(isListen('listen to Spotify'),false);
 + assert.match(html,/if\(!pendingImage&&hopeIsListeningRequest\(text\)\)return hopeListenInChat/);
 + assert.match(html,/window.hopeImportedMusicExcerpt=async function/);
