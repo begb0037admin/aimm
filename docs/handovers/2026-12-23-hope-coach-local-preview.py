@@ -20,7 +20,7 @@ if not TOKEN:
 if not re.fullmatch(r'[a-f0-9]{64}',TOKEN):
     sys.exit('Invalid temporary access token.')
 
-POST_LIMITS={'/api/hope/listen':5_200_000,'/api/hope/luna':400_000,'/api/hope-explain':59_999}
+POST_LIMITS={'/api/hope/listen':5_200_000,'/api/hope/luna':400_000,'/api/hope-explain':59_999,'/api/hope/stt/ticket':0,'/api/hope/stt/probe':0,'/api/hope/tts':15000}
 STATIC={'/','/index.html','/vocal-favs.js','/publisher-names.js','/uad-licence.js','/mwtm-cue-map.js','/standalone-tools.js','/vocal-favs.json','/uad-licence.json','/fonts/inter-latin-wght.woff2','/fonts/roboto-latin-wght.woff2','/kb/user-videos','/kb/transcript'}
 def eligible_get(path):
     return path in STATIC or re.fullmatch(r'/docs/knowledge/(?:index\.json|kb-search-index\.json|[A-Za-z0-9_-]{1,160}\.md)',path)
@@ -50,11 +50,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send_error_plain(403,'Local AIMM origin required.')
         parts=urllib.parse.urlsplit(self.path)
         cap=POST_LIMITS.get(parts.path)
-        if not cap or parts.query or parts.scheme or parts.netloc:return self.send_error_plain(404,'Not part of the coaching pilot.')
+        if cap is None or (parts.query and not (parts.path=='/api/hope/stt/probe' and re.fullmatch(r'ticket=[0-9a-f.%-]+',parts.query))) or parts.scheme or parts.netloc:return self.send_error_plain(404,'Not part of the coaching pilot.')
         try:length=int(self.headers.get('Content-Length','0'))
         except ValueError:return self.send_error_plain(400,'Invalid request length.')
-        if length<1 or length>cap:return self.send_error_plain(413,'Request exceeds the private preview limit.')
-        if not self.headers.get('Content-Type','').startswith('application/json'):return self.send_error_plain(415,'JSON required.')
+        if length<0 or length>cap or (cap>0 and length<1):return self.send_error_plain(413,'Request exceeds the private preview limit.')
+        if cap>0 and not self.headers.get('Content-Type','').startswith('application/json'):return self.send_error_plain(415,'JSON required.')
         data=self.rfile.read(length)
         if len(data)!=length:return self.send_error_plain(400,'Incomplete request.')
         self.relay(data)
