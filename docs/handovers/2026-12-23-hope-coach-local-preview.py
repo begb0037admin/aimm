@@ -20,7 +20,7 @@ if not TOKEN:
 if not re.fullmatch(r'[a-f0-9]{64}',TOKEN):
     sys.exit('Invalid temporary access token.')
 
-POST_LIMITS={'/api/hope/listen':5_200_000,'/api/hope/luna':400_000,'/api/hope-explain':59_999,'/api/hope/stt/ticket':0,'/api/hope/stt/probe':0,'/api/hope/tts':15000}
+POST_LIMITS={'/api/hope/listen':5_200_000,'/api/hope/luna':400_000,'/api/hope-explain':59_999,'/api/hope/stt/ticket':0,'/api/hope/stt/probe':0,'/api/hope/tts':15000,'/api/hope/read-aloud':15000}
 STATIC={'/','/index.html','/vocal-favs.js','/publisher-names.js','/uad-licence.js','/mwtm-cue-map.js','/standalone-tools.js','/vocal-favs.json','/uad-licence.json','/fonts/inter-latin-wght.woff2','/fonts/roboto-latin-wght.woff2','/kb/user-videos','/kb/transcript'}
 def eligible_get(path):
     return path in STATIC or re.fullmatch(r'/docs/knowledge/(?:index\.json|kb-search-index\.json|[A-Za-z0-9_-]{1,160}\.md)',path)
