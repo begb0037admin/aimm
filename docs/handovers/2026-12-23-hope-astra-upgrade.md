@@ -1,0 +1,27 @@
+# Hope upgrade — native listening (23 December 2026)
+
+**Decision:** Enhance Hope, never replace her. AIMM stays the home of the coach. Preserve the UI, existing Audio Reference Companion, Plugin Companion, stem playback, Mix Check, saved targets, Fix Queue, knowledge library, voice providers and all existing tools. No live changes without approval.
+
+**Baseline / rollback:** main `489d330a9a7674db9f9273f19fc91fb693122370`; latest documented live build .85 (4 Dec). Candidate is separate; rollback starts from this exact baseline. No deployment has occurred.
+
+## Phase 1 — Listen and report in Hope chat (priority)
+- Reuse the existing decoded playback buffers and shared chat. Pilot: when an imported mix or stem is selected/playing, request “Hope, listen to my mix” / “listen to this stem”; send a maximum 20-second excerpt to GPT-6.3 Astra through the existing authenticated Cloudflare relay. Return what she hears in the established chat, including source and time range.
+- Extend the same path to the **existing Capture button** for audio which may be processed by the model; source identity must be verified. The companion already provides temporary PCM/WAV and spectrum data, so do not redesign capture, add a second uploader or record the whole desktop. Spotify is a reference source: its developer restrictions on AI ingestion need resolution before any Spotify audio is transferred to Astra. Existing Spotify capture/curve/measurements stay untouched.
+- Keep Astra as a listening specialist, not a replacement for Luna/ElevenLabs or the meters. No automatic updates, plugin changes, DAW edits or background audio upload in phase 1. Use on-demand listening first; optional explicitly enabled playback-following capture after initial proof.
+- **Acceptance:** a previously imported owned mix plays without re-upload; Hope hears and describes an excerpt, then a selected vocal/bass/drum stem and a selected group. Compare observations with a human-labeled clip including silence, distortion, masking or excess reverb. Confirm source/time identity, report uncertainty, no chat/voice/transport regression, no unintended requests. Confirm API latency and billed usage. User-approved staging deployment only after review.
+
+## Phase 2 — Listening plus measured evidence
+Combine audible observations with existing tempo/key, LUFS, true peak, spectrum and per-stem leave-one-out data. Use timestamps, section labels and musical descriptors (style, mood, energy) where validated. Compare before/after and offer evidence-based, reversible corrections to estimated tempo/key while preserving original values. Objective meters remain deterministic; no invented precision or treating a full-mix target as an isolated stem target. Feed verified findings to the existing Fix Queue and selected plugin inventory. Test against known mixes before expanding.
+
+## Phase 3 — DAW handoff and integration
+First create a reviewable, DAW-specific prompt from confirmed findings (exact track, symptom, plugin availability, start parameters, goal and verification). Paste into Logic's assistant or Splice Create's Rheo and check actual changes; listen to a revised export and compare. Later evaluate direct ACE Studio MCP/CLI, Logic integration, Rheo interfaces and LUNA Builder separately. Only integrate routes demonstrated to work and permit review/undo.
+
+## Status / test gate
+An isolated **candidate implementation patch** is prepared against the baseline. It introduces a bounded, signed-in, read-only native-Astra route and chat interception for an explicit imported-audio listening request; the browser reuses the current player buffer and existing chat. Existing reference capture is unchanged. It is not deployed and no music or request was sent to OpenAI in this session.
+- Targeted route/transport/coaching suite: 23 passed, including 4 new tests with a generated WAV and mocked Astra response.
+- Full candidate suite: 352 passed, 1 failed, 3 skipped (356 total). Untouched baseline: 348 passed, 1 failed, 3 skipped (352 total). Same Logic Pro 13 stock inventory failure (“Adaptive Limiter”) on both; no new assertion failures. Updated five exact build-stamp expectations for candidate build 2026-12-23.1.
+- Next: review candidate patch, use a permitted music excerpt to verify genuine native model output on a staging Worker, measure cost/latency, and confirm existing chat/transport in a browser. No live claim until those pass. Production deployment requires Kevin's approval. Capture wiring and hands-on testing are still outstanding.
+
+Primary documentation: [OpenAI audio understanding](https://developers.openai.com/api/docs/guides/audio-understanding), [Astra model](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [Spotify developer policy](https://developer.spotify.com/policy), [Logic assistant](https://support.apple.com/guide/logicpro/use-the-intelligent-assistant-lgcpd2878f53/mac), [Splice Rheo](https://support.splice.com/en/articles/17907403-how-do-i-use-rheo-in-create), [UA Universe](https://www.uaudio.com/blogs/press/ua-universe-opens-luna-daw-to-community-built-music-tools).
+
+Candidate: [reviewable implementation patch](2026-12-23-hope-astra-listener-candidate.patch), saved at commit `ccdc3b9484e13397528ff2ef959665e5821d07d5`. It is intentionally a patch, not deployed source code. Apply to the exact baseline in a fresh Codex review checkout; do not merge or publish until the test gate above is cleared.
