@@ -26,7 +26,7 @@ authstart=worker.index('function hopeAuth(');authend=worker.index('\n}',authstar
 auth=worker[authstart:authend]
 files=[str(x.relative_to('standalone/assets')) for x in Path('standalone/assets').rglob('*') if x.is_file() and x.name not in ['_headers','index.html','hope-tools-manifest.json']]
 meta={'hunks':hunks,'base':hashlib.sha256(base).hexdigest(),'target':hashlib.sha256(target).hexdigest(),'files':files}
-allowed=['listen_to_audio','get_context','search_yt_knowledge','read_yt_knowledge','inventory_search','inventory_summary','get_library','list_plugins','vocal_favorites_read','add_plugin_to_bus','set_plugin_settings','remove_plugin_from_bus','clear_bus','move_plugin','clear_plugin_settings','search_plugin_presets','set_plugin_preset','inventory_add_to_bus','switch_tab','cue_video','set_stem_selection']
+allowed=['listen_to_audio','get_context','search_yt_knowledge','read_yt_knowledge','inventory_search','inventory_summary','get_library','list_plugins','vocal_favorites_read','add_plugin_to_bus','set_plugin_settings','remove_plugin_from_bus','clear_bus','move_plugin','clear_plugin_settings','search_plugin_presets','set_plugin_preset','export_mixbus_plan','inventory_add_to_bus','switch_tab','cue_video','set_stem_selection']
 # Private startup source is a pinned, public-code asset with checked patch/digest.
 head='const EXPIRES='+str(int((time.time()+5400)*1000))+';\nconst PATCH='+json.dumps(meta,ensure_ascii=False)+';\nconst ALLOWED='+json.dumps(allowed)+';\n'+auth+'\nasync function routePilotAI(request,env){const url=new URL(request.url),origin="https://aimixmasters.com";\n'+route+'\nreturn new Response("Not found",{status:404});\n}'
 voice_helpers=worker[worker.index('async function speechTicketRateKey('):worker.index('async function readJson(')]
