@@ -59,7 +59,7 @@ export default {async fetch(request,env){
   const u=new URL('https://api.elevenlabs.io/v1/convai/conversation/get_signed_url');
   u.searchParams.set('agent_id','agent_9001m42hnyrwedts40en5a5npapp');
   u.searchParams.set('branch_id','agtbrch_9601makrftz5fr191hpqjx27th21');
-  u.searchParams.set('version_id','agtvrsn_6901makx65yneba9fnq15dh6vbvj');
+  u.searchParams.set('version_id','agtvrsn_7601mam5ks18ehhtjgf0r8sbgjmx');
   const key=env.ELEVENLABS_API_KEY||env.ELEVENLABS_DEFAULT_API_KEY;
   if(!key)return corsJsonResponse({error:'Private voice unavailable'},503);
   const r=await fetch(u,{headers:{'xi-api-key':key}});
