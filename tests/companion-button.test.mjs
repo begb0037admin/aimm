@@ -52,7 +52,7 @@ test('audio button follows connection and busy states',()=>{
     context.mcSpotifyCompanionConnected=connected;context.mcSpotifyCompanionConnectBusy=connected;context.render();
     assert.equal(row.hidden,false);assert.equal(button.textContent,connected?'Connected':'Connect');
     assert.equal(button.attributes['data-connected'],String(connected));assert.equal(button.disabled,connected);
-    assert.equal(button.attributes['aria-label'],`Audio reference companion ${connected?'connected':'disconnected'}`);
+    assert.equal(button.attributes['aria-label'],`Spotify Reference Companion ${connected?'connected':'disconnected'}`);
   }
 });
 

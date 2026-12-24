@@ -986,8 +986,36 @@
     }
   },
   {
+    "name": "listen_to_audio",
+    "description": "Listen to up to 20 seconds of Kev’s imported mix or selected stems when the coaching conversation calls for it. If he enabled Auto-listen, there is no need to make him repeat a phrase; use the scope that matches his request or an accepted follow-up. Choose mix for a full sustained-passage Fix Queue assessment; current for audible player output at the current playhead; or a named stem/group. Never use Spotify, external capture or the microphone. Report only actual results.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "mix",
+            "current",
+            "drums-bass",
+            "drums",
+            "bass",
+            "vocals",
+            "instrumental",
+            "guitar",
+            "keys",
+            "other"
+          ],
+          "description": "Imported-source scope to listen to, consistent with Kev’s coaching request."
+        }
+      },
+      "required": [
+        "scope"
+      ]
+    }
+  },
+  {
     "name": "set_stem_selection",
-    "description": "Control Mix Check stem selection and transport. Use exact Mix Check stem labels (such as Drums or Drums 2) or original filenames. Actions: set/add/remove/clear the audition group; play/pause/stop; seek to an absolute position; skip by a relative offset; set playback volume; or read status. For play, tracks is optional: if supplied it selects that exact group before playback; if omitted, play the current audition or full mix. All track names are validated before changing selection. This never imports or removes audio files. Return the actual selected tracks, playhead, duration, playback state and volume; do not make another call just to confirm.",
+    "description": "Control Mix Check stem selection and transport. Use exact Mix Check stem labels (such as Drums or Drums 2) or original filenames. Actions: set/add/remove/clear the visual audition group; mode selects the actual Full song, Vocals only, Instrumental or Drums + Bass playback mode; play/pause/stop; seek to an absolute position; skip by a relative offset; set playback volume; or read status. For play, mode or tracks is optional: if supplied select that exact audible group before playback; if omitted play the current audible selection. Pause preserves the position (including stop it there); stop resets to zero. All track names are validated before changing selection. This never imports or removes audio files. Return the actual selected tracks, playhead, duration, playback state and volume; do not make another call just to confirm.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -998,6 +1026,7 @@
             "add",
             "remove",
             "clear",
+            "mode",
             "play",
             "pause",
             "stop",
@@ -1006,6 +1035,16 @@
             "volume",
             "status"
           ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "vocals",
+            "instrumental",
+            "drums-bass"
+          ],
+          "description": "Actual player mode; required for action mode, optional for play. Do not combine with tracks."
         },
         "tracks": {
           "type": "array",
@@ -1307,6 +1346,93 @@
     }
   },
   {
+    "name": "export_mixbus_plan",
+    "description": "Export the current virtual MixBus chain as one ZIP containing all three distinct Logic Pro 13, Splice Create and ACE Studio Markdown prompts every time. No destination choice required. Use verified browser receipt; never claim DAW changes.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "search_plugin_presets",
+    "description": "Search locally indexed preset names for an exact plugin and publisher. Return verified names, category, ID, formats and official manual link when available. Does not load audio or preset contents or change a DAW. No result means unavailable, never invent one.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "plugin": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "plugin",
+        "publisher"
+      ]
+    }
+  },
+  {
+    "name": "open_plugin_edit",
+    "description": "Open the Edit panel for one existing virtual MixBus plugin slot when Kev asks to see its settings or presets. Use the exact bus and one-based position; no saved settings or DAW changes. Never discard an open draft.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "bus": {
+          "type": "string",
+          "enum": [
+            "master",
+            "vocal",
+            "808",
+            "drums",
+            "fx"
+          ]
+        },
+        "position": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bus",
+        "position"
+      ]
+    }
+  },
+  {
+    "name": "set_plugin_preset",
+    "description": "Pin a verified local preset as the base state of one existing virtual MixBus slot. Use a preset ID from search_plugin_presets for the exact plugin; explicit user request is sufficient. Does not touch the DAW; pinned manual settings remain overrides.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "bus": {
+          "type": "string",
+          "enum": [
+            "master",
+            "vocal",
+            "808",
+            "drums",
+            "fx"
+          ]
+        },
+        "position": {
+          "type": "integer"
+        },
+        "preset_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bus",
+        "position",
+        "preset_id"
+      ]
+    }
+  },
+  {
     "name": "set_plugin_settings",
     "description": "Pin concrete setting notes to a specific plugin on a bus so they appear directly under the plugin in the chain view. USE THIS EVERY TIME you give specific parameter values (drive/threshold/Q/freq/attack/release/mix%/etc.) — the notes persist in the UI so Kev doesn't have to scroll the transcript. Replaces existing notes for that plugin. Target by plugin name (fuzzy match) OR by 1-indexed position.",
     "parameters": {
@@ -1453,7 +1579,7 @@
   },
   {
     "name": "read_yt_knowledge",
-    "description": "Fetch the full transcript of an ingested YouTube video from the YOUTUBE KNOWLEDGE BASE. Call this AFTER search_yt_knowledge has identified a relevant video_id, to pull more of that specific video's transcript — mandatory before telling Kev you don't have a specific detail when a relevant video_id (especially one starting with \"mwtm-\") was already returned. Optionally pass a query to get back only the most relevant chunks (recommended — keeps output lean). Returns up to ~4KB of transcript content. Brief Kev before calling: \"hold on, checking my notes from that video…\". Cite the video title and channel when you draw from the result, call cue_video for its returned video_id, and tell Kev it is cued in the player.",
+    "description": "Fetch the full transcript of an ingested YouTube video from the YOUTUBE KNOWLEDGE BASE. Call this AFTER search_yt_knowledge has identified a relevant video_id, to pull more of that specific video's transcript — mandatory before telling Kev you don't have a specific detail when a relevant video_id (especially one starting with \"mwtm-\") was already returned. Optionally pass a query to get back only the most relevant chunks (recommended — keeps output lean). Returns up to ~4KB of transcript content. If you have already told Kev you are checking notes this turn, do not repeat it. The visible Thinking indicator covers tool work. Cite the video title and channel when you draw from the result, call cue_video for its returned video_id, and tell Kev it is cued in the player.",
     "parameters": {
       "type": "object",
       "properties": {

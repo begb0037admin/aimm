@@ -133,9 +133,25 @@ final class LocalBridge: @unchecked Sendable {
         switch (request.method, path) {
         case ("GET", "/status"):
             let (inventory, scanning) = store.snapshot()
-            send(200, body: Status(app: "AIMM Plugin Companion", version: "0.2.0", actions: true, scanning: scanning, lastScanAt: inventory.scannedAt), origin: origin, connection: connection)
+            send(200, body: Status(app: "AIMM Plugin Companion", version: "0.2.0", actions: true, presets: true, scanning: scanning, lastScanAt: inventory.scannedAt), origin: origin, connection: connection)
         case ("GET", "/inventory"):
             send(200, body: store.snapshot().0, origin: origin, connection: connection)
+        case ("GET", "/presets"):
+            let components = URLComponents(string: "http://127.0.0.1\(request.path)")
+            let items = components?.queryItems ?? []
+            guard items.count <= 3, items.allSatisfy({ ["plugin","publisher","q"].contains($0.name) }) else {
+                send(400, body:["error":"invalid preset search"], origin:origin, connection:connection); return
+            }
+            let plugin = items.first(where: { $0.name == "plugin" })?.value ?? ""
+            let publisher = items.first(where: { $0.name == "publisher" })?.value ?? ""
+            let query = items.first(where: { $0.name == "q" })?.value ?? ""
+            guard !plugin.isEmpty, plugin.count <= 120, publisher.count <= 120, query.count <= 180 else {
+                send(400, body:["error":"invalid preset search"], origin:origin, connection:connection); return
+            }
+            DispatchQueue.global(qos:.utility).async {
+                let result = PresetScanner.scan().query(plugin:plugin,publisher:publisher,query:query)
+                self.send(200,body:result,origin:origin,connection:connection)
+            }
         case ("POST", "/scan"):
             store.scan { [weak self] inventory in
                 self?.actions.update(inventory)
@@ -167,6 +183,7 @@ final class LocalBridge: @unchecked Sendable {
         let app: String
         let version: String
         let actions: Bool
+        let presets: Bool
         let scanning: Bool
         let lastScanAt: String?
     }

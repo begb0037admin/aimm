@@ -1,0 +1,114 @@
+import Foundation
+import CryptoKit
+
+/// Filename-only discovery from fixed vendor/system preset directories.
+/// Never reads preset contents, audio, licences, or user-selected project folders.
+struct PresetIndexRow: Codable, Equatable {
+    let id: String
+    let publisher: String
+    let plugin: String
+    let name: String
+    let category: String
+    var formats: [String]
+    let source: String
+}
+
+struct PresetSearchResult: Codable {
+    let ok: Bool
+    let schema_version: Int
+    let plugin: String
+    let publisher: String
+    let count: Int
+    let total_for_plugin: Int
+    let catalogue_count: Int
+    let catalogue_plugins: Int
+    let providers: [String]
+    let truncated: Bool
+    let rows: [PresetIndexRow]
+}
+
+struct PresetIndex {
+    let rows: [PresetIndexRow]
+    let providers: [String]
+    let truncated: Bool
+
+    func query(plugin: String, publisher: String, query: String, limit: Int = 1000) -> PresetSearchResult {
+        let p = PresetScanner.norm(plugin), v = PresetScanner.norm(publisher), q = PresetScanner.norm(query)
+        let valid = !p.isEmpty && plugin.count <= 120 && publisher.count <= 120 && query.count <= 180
+        let matching = valid ? rows.filter { PresetScanner.norm($0.plugin) == p && (v.isEmpty || PresetScanner.norm($0.publisher) == v) } : []
+        let ambiguous = Set(matching.map(\.publisher)).count > 1
+        let filtered = ambiguous ? [] : matching.filter { q.isEmpty || PresetScanner.norm($0.name + " " + $0.category).contains(q) }
+        let n = max(1,min(limit,1000))
+        return PresetSearchResult(ok: valid && !ambiguous, schema_version: 1, plugin: plugin, publisher: publisher, count: filtered.count,
+            total_for_plugin: matching.count, catalogue_count: rows.count, catalogue_plugins: Set(rows.map { $0.publisher + "\0" + $0.plugin }).count,
+            providers: providers, truncated: truncated || filtered.count > n, rows: Array(filtered.prefix(n)))
+    }
+}
+
+enum PresetScanner {
+    static func norm(_ s: String) -> String {
+        s.decomposedStringWithCompatibilityMapping.folding(options: [.diacriticInsensitive,.caseInsensitive], locale: Locale(identifier:"en_US_POSIX")).lowercased()
+            .unicodeScalars.filter { ($0.value >= 48 && $0.value <= 57) || ($0.value >= 97 && $0.value <= 122) }.map(String.init).joined()
+    }
+    static func scan(soundtoys: URL = URL(fileURLWithPath:"/Users/Shared/Soundtoys/Soundtoys 5"),
+                     audio: URL = URL(fileURLWithPath:"/Library/Audio/Presets"),
+                     izotope: URL = URL(fileURLWithPath:"/Library/Application Support/iZotope")) -> PresetIndex {
+        let fm = FileManager.default
+        let keys: Set<URLResourceKey> = [.isDirectoryKey,.isRegularFileKey,.isSymbolicLinkKey]
+        let excluded: Set<String> = ["user","user presets","custom","custom presets","trash","backup","backups","nks"]
+        var rows: [String: PresetIndexRow] = [:], providers = Set<String>(), count = 0, truncated = false
+        func dir(_ url: URL) -> Bool {
+            guard let r = try? url.resourceValues(forKeys:keys) else { return false }
+            return r.isDirectory == true && r.isSymbolicLink != true
+        }
+        func children(_ root: URL) -> [URL] {
+            guard dir(root) else { return [] }
+            return ((try? fm.contentsOfDirectory(at:root,includingPropertiesForKeys:Array(keys),options:[.skipsHiddenFiles])) ?? [])
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        }
+        func visit(_ root: URL, vendor: String, plugin: String, formats: [String:String], source: String, parts: [String] = []) {
+            guard parts.count <= 8, count < 30_000 else { truncated = true; return }
+            for url in children(root) {
+                if count >= 30_000 { truncated = true; return }
+                let name = url.lastPathComponent
+                guard let v = try? url.resourceValues(forKeys:keys), v.isSymbolicLink != true else { continue }
+                if v.isDirectory == true {
+                    if !excluded.contains(name.lowercased()) { visit(url,vendor:vendor,plugin:plugin,formats:formats,source:source,parts:parts+[name]) }
+                    continue
+                }
+                count += 1
+                guard v.isRegularFile == true, let format = formats[url.pathExtension.lowercased()] else { continue }
+                let preset = url.deletingPathExtension().lastPathComponent
+                let category = parts.isEmpty ? "Presets" : parts.joined(separator:" / ")
+                guard preset.count <= 180, category.count <= 240, plugin.count <= 120,
+                      !(preset+category+plugin).unicodeScalars.contains(where: { $0.value < 32 }) else { continue }
+                let key = [vendor,plugin,category,preset].joined(separator:"\0")
+                if var old = rows[key] { if !old.formats.contains(format) { old.formats.append(format); rows[key] = old }; continue }
+                let id = SHA256.hash(data:Data(key.utf8)).prefix(10).map { String(format:"%02x",$0) }.joined()
+                rows[key] = .init(id:id,publisher:vendor,plugin:plugin,name:preset,category:category,formats:[format],source:source)
+            }
+        }
+        if dir(soundtoys) {
+            providers.insert("Soundtoys")
+            for d in children(soundtoys) where dir(d) && !["ShapeRhythms","WaveShapes","Rhythms","StepRhythms"].contains(d.lastPathComponent) {
+                visit(d,vendor:"Soundtoys",plugin:d.lastPathComponent,formats:["toy":"Soundtoys preset"],source:"installed vendor preset folder")
+            }
+        }
+        for vendor in ["Sonnox","Softube","Plugin Alliance","Universal Audio"] {
+            let root = audio.appendingPathComponent(vendor)
+            guard dir(audio),dir(root) else { continue }
+            providers.insert(vendor)
+            for d in children(root) where dir(d) && d.lastPathComponent != "NKS" {
+                visit(d,vendor:vendor,plugin:d.lastPathComponent,formats:["aupreset":"AU preset","vstpreset":"VST3 preset","papreset":"Plugin Alliance preset"],source:"installed system preset folder")
+            }
+        }
+        if dir(izotope) {
+            providers.insert("iZotope")
+            for d in children(izotope) where dir(d) {
+                visit(d.appendingPathComponent("Presets"),vendor:"iZotope",plugin:d.lastPathComponent,formats:["xml":"iZotope preset"],source:"installed vendor preset folder")
+            }
+        }
+        return PresetIndex(rows:rows.values.sorted { [$0.publisher,$0.plugin,$0.category,$0.name].joined(separator:"\0").lowercased() < [$1.publisher,$1.plugin,$1.category,$1.name].joined(separator:"\0").lowercased() },
+                           providers:providers.sorted(),truncated:truncated)
+    }
+}

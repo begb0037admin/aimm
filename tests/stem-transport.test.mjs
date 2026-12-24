@@ -178,3 +178,23 @@ test('Both placements disable mode choices without stems and can play a standalo
   hosts[1].handleClick({ target: hosts[1].firstElementChild });
   assert.equal(context.refPlaying, false);
 });
+
+
+test('named listening selects exactly the existing audible player sources and preserves unrelated mutes',()=>{
+ const {context,run,load,gainTargets}=setup();
+ load(['Vocals','Drums','Bass','Guitar','Keys']);
+ run("stemToggleAudioControl('Bass','mute')");
+ assert.equal(run("stemSelectNamedListeningTarget({role:'drums'})"),true);
+ assert.deepEqual(Array.from(run('stemPlaybackRows().map(s=>s.key)')),['Drums']);
+ run('window.refTogglePlay()');assert.equal(gainTargets.get('Drums'),1);assert.equal(gainTargets.get('Vocals'),0);
+ assert.equal(run("stemSelectNamedListeningTarget({mode:'drums-bass'})"),true);
+ assert.deepEqual(Array.from(run('stemPlaybackRows().map(s=>s.key)')),['Drums','Bass']);
+ assert.equal(gainTargets.get('Bass'),1);
+ assert.equal(run("stemSelectNamedListeningTarget({mode:'instrumental'})"),true);
+ assert.deepEqual(Array.from(run('stemPlaybackRows().map(s=>s.key)')),['Drums','Bass','Guitar','Keys']);
+ assert.equal(run("stemSelectNamedListeningTarget({role:'missing'})"),false);
+ assert.deepEqual(Array.from(run('stemPlaybackRows().map(s=>s.key)')),['Drums','Bass','Guitar','Keys']);
+ assert.equal(run("stemSetExactPlaybackKeys(['Vocals'])"),true);
+ assert.deepEqual(Array.from(run('stemPlaybackRows().map(s=>s.key)')),['Vocals']);
+ assert.equal(gainTargets.get('Drums'),0);assert.equal(gainTargets.get('Vocals'),1);
+});

@@ -249,3 +249,22 @@ test('most recently completed fix follows marking order across reloads and undo'
   reloaded.unmarkApplied('#01');
   assert.equal(reloaded.mostRecentlyApplied().id, '#02');
 });
+
+
+test('listening assessment refreshes the existing two engineering notes without changing measured evidence or completion state',async()=>{
+ const {queue,host}=makeQueue(new Map(),{fetch:async()=>({ok:false,status:503,json:async()=>({})})});
+ const r={__testItems:fixtures,li:-19.9,tp:-4.6};
+ queue.derive(r,null,'listening-mix');await new Promise(setImmediate);
+ queue.markApplied(fixtures[0].id);
+ const snap=queue.listeningSnapshot(),ids=fixtures.map(x=>x.id);
+ const notes=ids.map(id=>({id,verdict:'refine',note:'Recheck the low-end separation; keep measured values.'}));
+ assert.equal(snap.evidence.metrics.integratedLufs,-19.9);
+ assert.equal(queue.applyListeningAssessment(snap,notes.slice(0,1),{start:4,duration:20}),false);
+ assert.equal(queue.applyListeningAssessment(snap,[notes[0],notes[0]],{start:4,duration:20}),false);
+ assert.equal(queue.applyListeningAssessment(snap,notes,{start:4,duration:20}),true);
+ for(const id of ids){queue.select(id);assert.match(host.innerHTML,/Hope · refine · listened 4.0–24.0s/);assert.match(host.innerHTML,/Recheck the low-end separation/);}
+ assert.equal(queue.status(ids[0]),'done');assert.equal(queue.status(ids[1]),'pending');
+ assert.deepEqual(Array.from(queue.list(),x=>x.why),fixtures.map(x=>x.why));
+ queue.recompute(r);assert.equal(queue.applyListeningAssessment(snap,notes,{start:4,duration:20}),false);
+ assert.doesNotMatch(host.innerHTML,/Hope · refine/);
+});

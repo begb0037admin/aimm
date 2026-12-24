@@ -29,6 +29,9 @@ test('stem roles use the last matching token in the filename suffix', () => {
     ['Bass (Other).wav', 'Other'],
     ['Organically Bassline Submarine.wav', 'Other'],
     ['Song_not808.wav', 'Other'],
+    ['Lead Vocal - Dry.wav', 'Vocals'],
+    ['Intro Vocal - Ad-lib.wav', 'Vocals'],
+    ['808 Bass - Vintage Soul.wav', 'Bass'],
   ];
   const aliases = [
     ['Vocals', ['vocals', 'vocal', 'vox', 'voice', 'lead vocal', 'acapella', 'bv', 'backing']],
@@ -62,13 +65,15 @@ test('uploads assign unique labels immediately and keep file keys and existing l
   const file = name => ({ name, size: 100, lastModified: 123 });
   const drums = file('Track_Drums.wav');
   await stemAddFiles([drums, drums, file('Track_Snare.wav')]);
-  await stemAddFiles([file('Track_Hat.wav')]);
+  await stemAddFiles([file('Track_Hat.wav'),file('13 Cello.wav'),file('Vocal Reverb.wav')]);
   assert.deepEqual(renderings[0], [
-    { key: 'Track_Drums.wav|100|123', role: 'drums', label: 'Drums' },
-    { key: 'Track_Snare.wav|100|123', role: 'drums', label: 'Drums 2' },
+    { key: 'Track_Drums.wav|100|123', role: 'drums', label: 'Track_Drums' },
+    { key: 'Track_Snare.wav|100|123', role: 'drums', label: 'Track_Snare' },
   ]);
   assert.deepEqual(renderings[1], [
     ...renderings[0],
-    { key: 'Track_Hat.wav|100|123', role: 'drums', label: 'Drums 3' },
+    { key: 'Track_Hat.wav|100|123', role: 'drums', label: 'Track_Hat' },
+    { key: '13 Cello.wav|100|123', role: 'other', label: '13 Cello' },
+    { key: 'Vocal Reverb.wav|100|123', role: 'vocals', label: 'Vocal Reverb' },
   ]);
 });

@@ -628,15 +628,23 @@ function hopeLunaInput(item) {
   }
 }
 
-const hopeInput = (body, validItem) =>
-  Array.isArray(body.input) && body.input.length > 0 && body.input.length <= 24 && body.input.every(validItem);
+const hopeInput = (body, validItem, maxItems=24) =>
+  Array.isArray(body.input) && body.input.length > 0 && body.input.length <= maxItems && body.input.every(validItem);
 const hopeSpeechText = body => hopeText(body.text) && body.text.trim().length <= 2400;
 const HOPE_ROUTES = new Map([
   ['/api/hope-explain', { path: '/hope/luna', maxBytes: 59_999, explain: true,
     validate: body => hopeInput(body, item => hopeObject(item) &&
       ['system', 'user'].includes(item.role) && typeof item.content === 'string') }],
+  ['/api/hope/listen', { path: '/hope/listen', maxBytes: 5_200_000,
+    validate: body => body.source === 'imported-audio' &&
+      typeof body.audio === 'string' && body.audio.length <= 5_120_100 &&
+      typeof body.label === 'string' && body.label.length <= 300 &&
+      Number.isFinite(body.start) && body.start >= 0 &&
+      Number.isFinite(body.duration) && body.duration > 0 && body.duration <= 20 &&
+      typeof body.question === 'string' && body.question.length <= 400 && (body.selection===undefined||['sustained-dense','playhead'].includes(body.selection)) &&
+      (body.assessment === undefined || (hopeObject(body.assessment) && JSON.stringify(body.assessment).length <= 24000)) } ],
   ['/api/hope/luna', { path: '/hope/luna', maxBytes: LUNA_MAX_REQUEST_BYTES,
-    validate: body => hopeInput(body, hopeLunaInput) && (body.tools === undefined ||
+    validate: body => hopeInput(body, hopeLunaInput, body.coaching_chain===true?48:24) && (body.tools === undefined ||
       (Array.isArray(body.tools) && body.tools.length <= LUNA_MAX_TOOLS && body.tools.every(tool => hopeObject(tool) && hopeText(tool.type)))) }],
   ['/api/hope/ai', { path: '/hope/ai', maxBytes: 100_000,
     validate: body => typeof body.system === 'string' && (hopeText(body.user) ||

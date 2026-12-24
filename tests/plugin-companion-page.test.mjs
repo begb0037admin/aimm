@@ -87,7 +87,7 @@ test('403 and CORS failures show connection guidance', async()=>{
 });
 
 test('Settings cards use the short labels and hide normal status boxes',()=>{
-  assert.match(html, /id="mcSpotifyCompanionConnect" aria-live="polite" aria-label="Connect audio reference">Connect<\/button>/);
+  assert.match(html, /id="mcSpotifyCompanionConnect" aria-live="polite" aria-label="Connect Spotify reference">Connect<\/button>/);
   assert.match(html, /id="pcCompanionConnect" aria-live="polite" aria-label="Connect plugins">Connect<\/button>/);
   assert.match(html, /id="mcSpotifyCompanionConnectionStatus"[^>]*>Disconnected<\/span>/);
   assert.match(html, /id="pcCompanionConnectionStatus"[^>]*>Disconnected<\/span>/);
