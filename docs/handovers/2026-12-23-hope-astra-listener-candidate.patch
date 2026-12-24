@@ -1,8 +1,8 @@
 diff --git a/elevenlabs-client-tools.json b/elevenlabs-client-tools.json
-index 68ed997..bc895e5 100644
+index 68ed997..81b4d93 100644
 --- a/elevenlabs-client-tools.json
 +++ b/elevenlabs-client-tools.json
-@@ -1055,5 +1055,149 @@
+@@ -1055,5 +1055,159 @@
          "confirmed"
        ]
      }
@@ -149,14 +149,24 @@ index 68ed997..bc895e5 100644
 +        "position",
 +        "preset_id"
 +      ]
++    }
++  },
++  {
++    "type": "function",
++    "name": "export_mixbus_plan",
++    "description": "Export the current virtual MixBus chain as one ZIP containing all three distinct Logic Pro 13, Splice Create and ACE Studio Markdown prompts every time. No destination choice required. Use verified browser receipt; never claim DAW changes.",
++    "parameters": {
++      "type": "object",
++      "properties": {},
++      "required": []
 +    }
    }
  ]
 diff --git a/new-hope-tools.json b/new-hope-tools.json
-index 9e82a76..295dd14 100644
+index 9e82a76..17d01c0 100644
 --- a/new-hope-tools.json
 +++ b/new-hope-tools.json
-@@ -568,5 +568,145 @@
+@@ -568,5 +568,154 @@
          "confirmed"
        ]
      }
@@ -299,6 +309,15 @@ index 9e82a76..295dd14 100644
 +        "position",
 +        "preset_id"
 +      ]
++    }
++  },
++  {
++    "name": "export_mixbus_plan",
++    "description": "Export the current virtual MixBus chain as one ZIP containing all three distinct Logic Pro 13, Splice Create and ACE Studio Markdown prompts every time. No destination choice required. Use verified browser receipt; never claim DAW changes.",
++    "parameters": {
++      "type": "object",
++      "properties": {},
++      "required": []
 +    }
    }
  ]
@@ -342,7 +361,7 @@ index 1904d45..80e78df 100644
          let lastScanAt: String?
      }
 diff --git a/standalone/assets/hope-tools-manifest.json b/standalone/assets/hope-tools-manifest.json
-index 04e9ea2..c5e322e 100644
+index 04e9ea2..d885ccb 100644
 --- a/standalone/assets/hope-tools-manifest.json
 +++ b/standalone/assets/hope-tools-manifest.json
 @@ -985,9 +985,37 @@
@@ -409,10 +428,19 @@ index 04e9ea2..c5e322e 100644
          "tracks": {
            "type": "array",
            "items": {
-@@ -1306,6 +1345,58 @@
+@@ -1306,6 +1345,67 @@
        "required": []
      }
    },
++  {
++    "name": "export_mixbus_plan",
++    "description": "Export the current virtual MixBus chain as one ZIP containing all three distinct Logic Pro 13, Splice Create and ACE Studio Markdown prompts every time. No destination choice required. Use verified browser receipt; never claim DAW changes.",
++    "parameters": {
++      "type": "object",
++      "properties": {},
++      "required": []
++    }
++  },
 +  {
 +    "name": "search_plugin_presets",
 +    "description": "Search locally indexed preset names for an exact plugin and publisher. Return verified names, category, ID, formats and official manual link when available. Does not load audio or preset contents or change a DAW. No result means unavailable, never invent one.",
@@ -469,7 +497,7 @@ index 04e9ea2..c5e322e 100644
      "name": "set_plugin_settings",
      "description": "Pin concrete setting notes to a specific plugin on a bus so they appear directly under the plugin in the chain view. USE THIS EVERY TIME you give specific parameter values (drive/threshold/Q/freq/attack/release/mix%/etc.) — the notes persist in the UI so Kev doesn't have to scroll the transcript. Replaces existing notes for that plugin. Target by plugin name (fuzzy match) OR by 1-indexed position.",
 diff --git a/standalone/assets/index.html b/standalone/assets/index.html
-index ffef046..0e3529b 100644
+index ffef046..716eba5 100644
 --- a/standalone/assets/index.html
 +++ b/standalone/assets/index.html
 @@ -329,7 +329,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
@@ -531,7 +559,15 @@ index ffef046..0e3529b 100644
  #mixbus #autoFillBtn{background:#2dd4bf;color:#000}
  #mixbus #revertFillBtn{background:var(--mb-line);color:var(--mb-hi);box-shadow:none}
  #mixbus .chain-toolbar button:hover,#mixbus .chain-toolbar button:focus-visible{background:var(--mb-teal);color:var(--mb-ink)}
-@@ -2451,7 +2483,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+@@ -597,6 +629,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+ .aichat-msg .body{flex:1;color:#e5e7eb;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;min-width:0}
+ .aichat-msg.user .body{color:#e9d5ff;background:#1e1b2e;padding:8px 12px;border-radius:6px;border:1px solid #4c1d95}
+ .aichat-msg.ai .body{color:#e5e7eb}
++.mixbus-chat-download{display:inline-flex;margin-top:8px;color:#fff;text-decoration:underline;font-weight:600}
+ .aichat-msg .body a{color:#a5b4fc;text-decoration:underline}
+ .aichat-msg .body code{background:#0b1220;color:#fde68a;padding:1px 4px;border-radius:3px;font-size:calc(var(--inv-text-scale, 1) * 12px);font-family:var(--aimm-font)}
+ .aichat-msg .body strong{color:#f9fafb}
+@@ -2451,7 +2484,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
  #settings #settingsNotes{order:5!important}
  #settings #settingsAudioReference{order:6!important}
  #settings #settingsPluginCompanion{order:7!important}
@@ -541,33 +577,23 @@ index ffef046..0e3529b 100644
  #settings #aimm-account-preview h2{margin:0 0 4px;color:#f2f4f5;font-size:calc(var(--inv-text-scale, 1) * 22px);font-weight:700;letter-spacing:-.02em}
  #settings #aimm-account-preview h3{margin:0 0 5px;color:#e8ebed;font-size:calc(var(--inv-text-scale, 1) * 15px);font-weight:700}
  #settings #aimm-account-preview>p{margin:0 0 12px;color:#9aa0a6;font-size:calc(var(--inv-text-scale, 1) * 13px);line-height:1.5}
-@@ -3581,12 +3614,25 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+@@ -3581,6 +3615,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
    <div class="recipes-strip" id="recipesStrip"></div>
    <div class="chain-toolbar">
      <button class="btn ghost sm" id="presetsBtn">Load preset</button>
-+    <button class="btn ghost sm" id="exportMixBusBtn" type="button" onclick="openMixBusExport()">Export MixBus</button>
++    <button class="btn ghost sm" id="exportMixBusBtn" type="button" onclick="prepareMixBusExport()">Export MixBus</button>
      <button class="btn ghost sm" id="autoFillBtn" title="Luna fills missing settings, revises ones that need updating, and keeps the rest.">Auto-fill settings</button>
      <button class="btn ghost sm" id="revertFillBtn" title="Restore the chain to the state before the last auto-fill" style="display:none"><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg> Revert last fill</button>
      <span class="chain-toolbar-hint" title="Drag plugins to reorder within a bus. Hope can read and edit the chain during a live call. x removes.">?</span>
-   </div>
+@@ -3588,6 +3623,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
    <div class="bus-grid" id="busGrid"></div>
  </div>
-+<dialog id="mixbusExportDialog" aria-labelledby="mixbusExportTitle">
-+  <h3 id="mixbusExportTitle">Export MixBus</h3>
-+  <p>Take Hope’s virtual chain and starting settings into your DAW. Nothing is applied until the receiving assistant verifies the plug-ins and routing.</p>
-+  <label for="mixbusExportTarget">Target application</label>
-+  <select id="mixbusExportTarget"><option value="logic">Logic Pro 13</option><option value="splice">Splice Create · Rheo</option><option value="ace">ACE Studio · MCP</option><option value="generic">Other DAW</option></select>
-+  <div class="mixbus-export-actions">
-+    <button class="primary" type="button" onclick="exportMixBus('copy')">Copy AI prompt</button>
-+    <button type="button" onclick="exportMixBus('md')">Download .md</button>
-+    <button type="button" onclick="exportMixBus('json')">Download .json</button>
-+    <button type="button" onclick="document.getElementById('mixbusExportDialog').close()">Close</button>
-+  </div>
-+</dialog>
  
++
  <!-- Repair tab (#meter) retired — Troubleshooter moved to Mix Check (#mixcheck), P-C 2026-06-04 -->
  
-@@ -5088,10 +5134,15 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+ <!-- Conversation tab (#voice) retired as a NAV DESTINATION 2026-09-05 (board
+@@ -5088,10 +5124,15 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
  
  /* Companion buttons keep their state colours through hover, focus and busy. */
  #settings :is(#settingsAudioReference,#settingsPluginCompanion) .settings-companion-connect-row button:is(#mcSpotifyCompanionConnect,#pcCompanionConnect):not([data-connected="true"]){background:#3a3f45;border-color:#4a5058;color:#fff}
@@ -583,7 +609,7 @@ index ffef046..0e3529b 100644
  
  /* H. Destructive actions: red text on the grey (Remove key, Reset) */
  #settings :is(#elKeyClear,#rtKeyClear,#settingsReset #resetBtn){color:#f87171}
-@@ -5227,8 +5278,9 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+@@ -5227,8 +5268,9 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
      <a href="#settingsKeys">API keys &amp; agents</a>
      <a href="#settingsSafety">Session safety</a>
      <a href="#settingsNotes">Voice routes</a>
@@ -594,7 +620,7 @@ index ffef046..0e3529b 100644
      <a href="#settingsReset">Reset</a>
    </nav>
    <details class="settings-guide" id="settingsGuide">
-@@ -5401,10 +5453,10 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+@@ -5401,10 +5443,10 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
      </div>
    </div>
    <div class="settings-section" id="settingsAudioReference">
@@ -608,7 +634,7 @@ index ffef046..0e3529b 100644
        <span id="mcSpotifyCompanionConnectionStatus" hidden role="status" aria-live="polite">Disconnected</span>
      </div>
      <div id="mcSpotifyCompanionSettingsStatus" role="status" aria-live="polite"></div>
-@@ -5419,6 +5471,14 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
+@@ -5419,6 +5461,14 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
      <div class="settings-scan-folders"><strong>Scan folders</strong><span id="invSidebarFolderMeta">No folders connected</span></div>
      <div id="pcCompanionSettingsStatus" role="status" aria-live="polite"></div>
    </div>
@@ -623,7 +649,7 @@ index ffef046..0e3529b 100644
    <div class="settings-section" id="settingsReset">
      <h3>Reset</h3>
      <div class="tip-box warn" style="margin-bottom:14px;">Reset clears this browser’s MixBus chains, meters, symptom flags, favourites, and custom plugins. It does not clear provider access or Hope’s settings. This cannot be undone.</div>
-@@ -5848,7 +5908,7 @@ window.AimmLocalPlayer={attach};
+@@ -5848,7 +5898,7 @@ window.AimmLocalPlayer={attach};
  })();
  
  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
@@ -632,7 +658,7 @@ index ffef046..0e3529b 100644
  try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
  (function(){
    try{
-@@ -7155,6 +7215,8 @@ document.getElementById('copyModalSelect').onclick=()=>{const ta=document.getEle
+@@ -7155,6 +7205,8 @@ document.getElementById('copyModalSelect').onclick=()=>{const ta=document.getEle
  const chainSelected = Object.create(null);
  const chainEditing = Object.create(null);
  const chainReplacement = Object.create(null);
@@ -641,7 +667,7 @@ index ffef046..0e3529b 100644
  const CHAIN_FOLD_KEY = 'aimmMixBusFold_v1';
  const chainFold = (()=>{try{return JSON.parse(localStorage.getItem(CHAIN_FOLD_KEY))||{}}catch(_){return {}}})();
  function toggleChainBus(busId){
-@@ -7171,6 +7233,82 @@ function chainParts(notes){
+@@ -7171,6 +7223,82 @@ function chainParts(notes){
      return match?{label:match[1].trim(),value:match[2],plain:false}:{value:line,plain:true};
    });
  }
@@ -724,7 +750,7 @@ index ffef046..0e3529b 100644
  function selectChainTile(busId,idx){
    const p=STATE.chain[busId]?.[idx];if(!p)return;
    chainSelected[busId]=p;delete chainEditing[busId];delete chainReplacement[busId];renderChain();
-@@ -7186,7 +7324,7 @@ function renderChain(){
+@@ -7186,7 +7314,7 @@ function renderChain(){
      return `<div class="bus-col${items.length?'':' is-empty'}${open?'':' is-closed'}" data-bus="${escapeHtml(b.id)}"><h4 role="button" tabindex="0" aria-expanded="${open}" aria-label="${escapeHtml(b.label)}" onclick="toggleChainBus('${escapeJs(b.id)}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleChainBus('${escapeJs(b.id)}')}"><span class="bus-title">${escapeHtml(b.label)}</span>${items.length?`<span class="n">${items.length}</span>`:``}${clearBtn}<span class="bus-fold" aria-hidden="true">${open?'−':'+'}</span></h4><div class="bus-content"${open?'':' hidden'}><div class="chain-list" data-bus="${escapeHtml(b.id)}">${rows}<button class="chain-add" type="button" title="Add plugin to ${escapeHtml(b.label)}" aria-label="Add plugin to ${escapeHtml(b.label)}" onclick="openPicker('${escapeJs(b.id)}')"><span class="add-icon" aria-hidden="true">+</span><span>Add plugin</span></button></div></div>${open&&items.length?renderChainPanel(b.id):''}</div>`;
    }).join('');
    initChainDragDrop();
@@ -733,7 +759,7 @@ index ffef046..0e3529b 100644
  }
  function initChainDragDrop(){
    if(typeof Sortable==='undefined')return;
-@@ -7222,21 +7360,28 @@ function renderChainPanel(busId){
+@@ -7222,21 +7350,28 @@ function renderChainPanel(busId){
    const pub=PUBS[p.p]||PUBS.other,pubName=p.p==='other'&&p.pLabel?p.pLabel:pub[0];
    const editing=chainEditing[busId]===p;
    const parts=chainParts(p.notes);
@@ -768,7 +794,7 @@ index ffef046..0e3529b 100644
  function renderReplacementList(busId){
    const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!panel)return;
    const q=panel.querySelector('.replacement-search').value.trim().toLowerCase(),stage=panel.querySelector('.replacement-stage').value;
-@@ -7251,8 +7396,10 @@ function selectChainReplacement(busId,pluginIndex){
+@@ -7251,8 +7386,10 @@ function selectChainReplacement(busId,pluginIndex){
  function saveChainNotes(busId,idx,text){
    const p=STATE.chain[busId]?.[idx];if(!p)return;
    const replacement=chainReplacement[busId];
@@ -781,7 +807,7 @@ index ffef046..0e3529b 100644
    if(text===undefined){const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);text=[...panel.querySelectorAll('.chain-setting-input')].map(input=>input.dataset.plain==='1'?input.value:`${input.dataset.label}: ${input.value}`).join('\n')}
    const value=String(text||'').trim(),old=p.notes||'';
    if(value!==old){if(p.notesOrig===undefined)p.notesOrig=old;if(value)p.notes=value;else delete p.notes}
-@@ -10878,6 +11025,43 @@ function applyCapturedSnap(s){
+@@ -10878,6 +11015,94 @@ function applyCapturedSnap(s){
    updateMeters(); renderSymptoms(); renderLibrary(); renderRecipes(); saveState();
  }
  
@@ -797,7 +823,13 @@ index ffef046..0e3529b 100644
 +    })}))};
 +}
 +function mixBusExportMarkdown(plan){
-+  const lines=['# AIMM MixBus — '+plan.target_name,'','Apply this virtual starting chain to the currently selected test project. Before changing anything, identify the matching existing tracks, buses and FX returns, confirm the exact installed plugins and their controls, and report missing or unsupported items. Do not replace, delete or overwrite existing chains, routing or audio without approval. Use exact plugin names and order; do not silently substitute. If no matching bus exists, propose a routing plan first.','', 'Apply only explicitly listed parameter values that are available in the target. Gain-reduction targets need manual or measured adjustment; keep coaching notes as audition guidance, not invented parameter values. Empty buses mean leave untouched. Report actual applied, skipped and unsupported settings after verifying the result.',''];
++  const targetGuide={
++    logic:'In Logic Pro 13, use the built-in Assistant. Match explicitly labelled channel strips (Master/Stereo Out, Vocal, Bass/808, Drums, FX Returns) before inserting the exact Audio Unit. Ask if any label or target is ambiguous. Use the installed plugin preset browser where available; confirm the exact preset and visible settings. Do not silently substitute a stock effect.',
++    splice:'In Splice Create, give this brief to Rheo. Match explicitly labelled tracks, groups and send returns; verify each installed AU or VST3 effect, preset access, and supported parameters before applying. Use the same plugin order, and report unsupported controls rather than substituting stock effects or changing other tracks.',
++    ace:'In ACE Studio, use its connected MCP/CLI assistant. Inspect the active project, track IDs and available effect plugins and parameters first. Map each bus to the correct existing track or routing destination; if the host cannot represent a bus/return, stop and report that limitation. Apply the listed effects only through supported tools, then read back actual effect order and parameters. A preset is not applied unless the host confirms it.',
++    generic:'In the target DAW, verify matching channels, installed effect identifiers and editable controls before making changes.'
++  }[plan.target]||'Use the receiving DAW’s verified controls.';
++  const lines=['# AIMM MixBus — '+plan.target_name,'',targetGuide,'','Apply this virtual starting chain to the currently selected test project. Before changing anything, identify the matching existing tracks, buses and FX returns, confirm the exact installed plugins and their controls, and report missing or unsupported items. Do not replace, delete or overwrite existing chains, routing or audio without approval. Use exact plugin names and order; do not silently substitute. If no matching bus exists, propose a routing plan first.','', 'Apply only explicitly listed parameter values that are available in the target. Gain-reduction targets need manual or measured adjustment; keep coaching notes as audition guidance, not invented parameter values. Empty buses mean leave untouched. Report actual applied, skipped and unsupported settings after verifying the result.',''];
 +  for(const bus of plan.buses){lines.push('## '+bus.label,'');if(!bus.plugins.length){lines.push('No planned plugins — leave unchanged.','');continue;}
 +    for(const plugin of bus.plugins){lines.push(plugin.position+'. **'+plugin.name+'** — '+plugin.publisher+' ('+plugin.stage+')');
 +      if(plugin.preset)lines.push('   - Load exact verified preset first: '+plugin.preset.name+' — '+plugin.preset.category+' ('+plugin.preset.formats.join(' / ')+'). If unavailable, report it and do not silently substitute. Apply the following settings as overrides only.');
@@ -811,21 +843,66 @@ index ffef046..0e3529b 100644
 +}
 +function openMixBusExport(){
 +  if(!BUSES.some(b=>(STATE.chain[b.id]||[]).length)){toast('Build a MixBus chain before exporting');return;}
-+  document.getElementById('mixbusExportDialog').showModal();
++  return exportMixBus('zip','all');
 +}
-+async function exportMixBus(format){
-+  const dialog=document.getElementById('mixbusExportDialog'),target=document.getElementById('mixbusExportTarget').value,plan=mixBusExportPlan(target);
-+  if(!plan.buses.some(b=>b.plugins.length)){toast('The MixBus chain is empty');return;}
-+  const markdown=mixBusExportMarkdown(plan);
-+  if(format==='copy'){dialog.close();await copyToClipboard(markdown,'MixBus AI prompt copied');return;}
-+  if(!['md','json'].includes(format))return;
-+  const blob=new Blob([format==='json'?JSON.stringify(plan,null,2):markdown],{type:format==='json'?'application/json':'text/markdown'});
-+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='AIMM-MixBus-'+plan.target+'.'+format;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('MixBus export downloaded');
++// Small standards-compliant stored ZIP; no compression library or network upload.
++// One browser download contains separate target-specific handoff files.
++function mixBusZip(files){
++  const enc=new TextEncoder(),parts=[],central=[];let offset=0,centralSize=0;
++  const u16=(v,n,x)=>v.setUint16(n,x,true),u32=(v,n,x)=>v.setUint32(n,x>>>0,true);
++  function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
++  for(const file of files){const name=enc.encode(file.name),data=enc.encode(file.text),crc=crc32(data);
++    const local=new Uint8Array(30),v=new DataView(local.buffer);u32(v,0,0x04034b50);u16(v,4,20);u16(v,6,0x800);u16(v,8,0);u32(v,14,crc);u32(v,18,data.length);u32(v,22,data.length);u16(v,26,name.length);
++    parts.push(local,name,data);
++    const ch=new Uint8Array(46),cv=new DataView(ch.buffer);u32(cv,0,0x02014b50);u16(cv,4,20);u16(cv,6,20);u16(cv,8,0x800);u16(cv,10,0);u32(cv,16,crc);u32(cv,20,data.length);u32(cv,24,data.length);u16(cv,28,name.length);u32(cv,42,offset);
++    central.push(ch,name);centralSize+=ch.length+name.length;offset+=local.length+name.length+data.length;
++  }
++  const end=new Uint8Array(22),ev=new DataView(end.buffer);u32(ev,0,0x06054b50);u16(ev,8,files.length);u16(ev,10,files.length);u32(ev,12,centralSize);u32(ev,16,offset);
++  return new Blob([...parts,...central,end],{type:'application/zip'});
++}
++function downloadMixBusBlob(blob,filename){
++  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
++}
++function downloadMixBusCard(index){
++  const item=AICHAT.history[index],files=item?.exportFiles;
++  if(item?.kind!=='mixbus-export'||!Array.isArray(files)||files.length!==3||files.some((f,i)=>f.name!==['AIMM-MixBus-logic.md','AIMM-MixBus-splice.md','AIMM-MixBus-ace.md'][i]||typeof f.text!=='string'))return false;
++  downloadMixBusBlob(mixBusZip(files),'AIMM-MixBus-all.zip');toast('MixBus export download requested');return true;
++}
++function prepareMixBusExport(){
++  const plans=['logic','splice','ace'].map(mixBusExportPlan),count=plans[0].buses.reduce((n,b)=>n+b.plugins.length,0);
++  if(!count){toast('The MixBus chain is empty');return {ok:false,reason:'The MixBus chain is empty.'};}
++  const files=plans.map(x=>({name:'AIMM-MixBus-'+x.target+'.md',text:mixBusExportMarkdown(x)}));
++  const lastUser=[...AICHAT.history].reverse().find(m=>m.role==='user'),lastExport=[...AICHAT.history].reverse().find(m=>m.kind==='mixbus-export');
++  // Suppress immediate duplicate tool calls in the same voice turn, not a fresh request.
++  if(lastExport&&lastUser&&lastExport.turnTs===lastUser.ts&&Date.now()-lastExport.ts<15000&&JSON.stringify(lastExport.exportFiles)===JSON.stringify(files))
++    return {ok:true,card_ready:true,download_started:true,duplicate_suppressed:true,filename:'AIMM-MixBus-all.zip',plugin_count:count,files:files.map(f=>f.name)};
++  const entry={role:'ai',kind:'mixbus-export',content:'Your three DAW handoffs are ready.',ts:Date.now(),turnTs:lastUser?.ts,exportFiles:files,pluginCount:count};
++  AICHAT.history.push(entry);aichatRender();aichatSave();
++  const started=downloadMixBusCard(AICHAT.history.length-1);
++  return {ok:true,card_ready:true,download_started:started,filename:'AIMM-MixBus-all.zip',plugin_count:count,files:files.map(f=>f.name),reason:'Browser download requested; a persistent chat link is available. Local save not independently verified.'};
++}
++async function exportMixBus(format='copy',targetOverride){
++  const dialog=document.getElementById('mixbusExportDialog'),selector=document.getElementById('mixbusExportTarget');
++  const target=targetOverride===undefined?(selector?.value||'all'):targetOverride;
++  if(!(target==='all'||Object.hasOwn(AIMM_DAW_TARGETS,target))||!['copy','md','json','zip'].includes(format))return {ok:false,reason:'Unknown export target or format.'};
++  const plans=target==='all'?['logic','splice','ace'].map(mixBusExportPlan):[mixBusExportPlan(target)];
++  const plan=plans[0],count=plan.buses.reduce((n,b)=>n+b.plugins.length,0),targetName=target==='all'?'Logic Pro 13, Splice Create and ACE Studio':plan.target_name;
++  if(!count){toast('The MixBus chain is empty');return {ok:false,reason:'The MixBus chain is empty.'};}
++  const markdown=plans.map(mixBusExportMarkdown).join('\n\n---\n\n');
++  if(format==='copy'){
++    if(dialog?.open)dialog.close();
++    const copied=await copyToClipboard(markdown,'MixBus AI prompt copied');
++    return {ok:true,target:targetName,format,plugin_count:count,copied:!!copied,manual_copy_ready:!copied,reason:copied?'Prompt copied.':'Browser clipboard unavailable; copy dialog displayed.'};
++  }
++  const filename='AIMM-MixBus-'+target+'.'+format;
++  const blob=format==='zip'?mixBusZip(plans.map(x=>({name:'AIMM-MixBus-'+x.target+'.md',text:mixBusExportMarkdown(x)}))):new Blob([format==='json'?JSON.stringify(target==='all'?{schema:'aimm.mixbus.bundle',schema_version:1,plans}:plan,null,2):markdown],{type:format==='json'?'application/json':'text/markdown'});
++  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('MixBus export download requested');
++  return {ok:true,target:targetName,format,plugin_count:count,filename,files:format==='zip'?plans.map(x=>'AIMM-MixBus-'+x.target+'.md'):undefined,download_started:true,reason:'Browser download requested; local save not independently verified.'};
 +}
  function chainForExport(chain){
    return Object.fromEntries(Object.entries(chain||{}).map(([bus,items])=>[bus,(items||[]).map(({notesOrig,...plugin})=>plugin)]));
  }
-@@ -11670,7 +11854,7 @@ function buildSnapshot(){
+@@ -11670,7 +11895,7 @@ function buildSnapshot(){
    lines.push('');
    lines.push('## Signal Chain');
    let anyChain=false;
@@ -834,7 +911,7 @@ index ffef046..0e3529b 100644
    if(!anyChain)lines.push('_No chain built yet._');
    lines.push('');
    lines.push('## Meter Readings');
-@@ -13189,7 +13373,8 @@ Brief Kev verbally as you do it: "ok, hopping over to Library" or "let me pull u
+@@ -13189,7 +13414,8 @@ Brief Kev verbally as you do it: "ok, hopping over to Library" or "let me pull u
    {type:'function',name:'mixbus_load_preset',description:'Replace the relevant MixBus chain with a saved or built-in preset matched by exact name. Read the summary aloud and wait for Kev’s yes before confirmed true.',parameters:{type:'object',properties:{name:{type:'string'},confirmed:{type:'boolean'}},required:['name','confirmed']}},
    {type:'function',name:'mixbus_auto_fill',description:'Run the existing MixBus Auto-fill settings action. Read the summary aloud and wait for Kev’s yes before confirmed true.',parameters:{type:'object',properties:{confirmed:{type:'boolean'}},required:['confirmed']}},
    {type:'function',name:'settings_status',description:'Read provider configured booleans, ElevenLabs credits used, limit and remaining per account, selected models, and companion status. Never returns keys, tokens, agent IDs or secret values. Settings cannot be opened or changed through this tool.',parameters:{type:'object',properties:{},required:[]}},
@@ -844,16 +921,17 @@ index ffef046..0e3529b 100644
    {type:'function',name:'set_platform',description:'Change the loudness target / platform (master bus reference).',parameters:{type:'object',properties:{platform:{type:'string',enum:['trap','spotify','apple','soundcloud']}},required:['platform']}},
    {type:'function',name:'add_plugin_to_bus',description:'Add a plugin to a bus. First verify ownership with list_plugins or get_library; the plugin list is not preloaded in the voice context. If it is a new plugin Kev named, call add_custom_plugin first. Position is 1-indexed; omit to append at end.',parameters:{type:'object',properties:{bus:{type:'string',enum:['master','vocal','808','drums','fx']},plugin:{type:'string',description:'Plugin name; verify it is in Kev’s library with list_plugins or get_library before adding.'},position:{type:'integer',description:'1-indexed insertion point; omit to append'}},required:['bus','plugin']}},
    {type:'function',name:'remove_plugin_from_bus',description:'Remove a plugin from a bus by its 1-indexed position.',parameters:{type:'object',properties:{bus:{type:'string',enum:['master','vocal','808','drums','fx']},position:{type:'integer'}},required:['bus','position']}},
-@@ -13203,6 +13388,8 @@ Brief Kev verbally as you do it: "ok, hopping over to Library" or "let me pull u
+@@ -13203,6 +13429,9 @@ Brief Kev verbally as you do it: "ok, hopping over to Library" or "let me pull u
    {type:'function',name:'remove_custom_plugin',description:'Remove a CUSTOM plugin from Kev\'s library. Built-in plugins cannot be removed — only ones added via add_custom_plugin. Match by name (fuzzy match supported). Use this from the Plugin Library tab when Kev says things like "drop X" or "I never use Y, get rid of it".',parameters:{type:'object',properties:{name:{type:'string',description:'Plugin name. Fuzzy match — but only custom plugins are eligible.'}},required:['name']}},
    {type:'function',name:'list_plugins',description:'Search the plugin library. Pass stage_id or search text.',parameters:{type:'object',properties:{stage:{type:'string'},search:{type:'string'}},required:[]}},
    {type:'function',name:'get_library',description:'Return Kev’s full plugin library grouped by stage. Plugin ownership is not preloaded in the voice context; call this before recommending or adding a plugin. Use list_plugins for a targeted lookup.',parameters:{type:'object',properties:{},required:[]}},
++  {type:'function',name:'export_mixbus_plan',description:'Export the current virtual MixBus chain as one ZIP containing all three distinct Logic Pro 13, Splice Create and ACE Studio Markdown prompts every time. No destination choice required. Use verified browser receipt; never claim DAW changes.',parameters:{type:'object',properties:{},required:[]}},
 +  {type:'function',name:'search_plugin_presets',description:'Search locally indexed preset names for an exact plugin and publisher. Return verified names, category, ID, formats and official manual link when available. Does not load audio or preset contents or change a DAW. No result means unavailable, never invent one.',parameters:{type:'object',properties:{plugin:{type:'string'},publisher:{type:'string'},query:{type:'string'}},required:['plugin','publisher']}},
 +  {type:'function',name:'set_plugin_preset',description:'Pin a verified local preset as the base state of one existing virtual MixBus slot. Use a preset ID from search_plugin_presets for the exact plugin; explicit user request is sufficient. Does not touch the DAW; pinned manual settings remain overrides.',parameters:{type:'object',properties:{bus:{type:'string',enum:['master','vocal','808','drums','fx']},position:{type:'integer'},preset_id:{type:'string'}},required:['bus','position','preset_id']}},
    {type:'function',name:'set_plugin_settings',description:'Pin concrete setting notes to a specific plugin on a bus so they appear directly under the plugin in the chain view. USE THIS EVERY TIME you give specific parameter values (drive/threshold/Q/freq/attack/release/mix%/etc.) — the notes persist in the UI so Kev doesn\'t have to scroll the transcript. Replaces existing notes for that plugin. Target by plugin name (fuzzy match) OR by 1-indexed position.',parameters:{type:'object',properties:{bus:{type:'string',enum:['master','vocal','808','drums','fx']},plugin:{type:'string',description:'Plugin name — fuzzy match. Use this OR position.'},position:{type:'integer',description:'1-indexed position on the bus. Use this OR plugin.'},settings:{type:'string',description:'Terse, actionable notes. Prefer one parameter per line like "Drive: 3–4" or "HPF: 80 Hz, 12 dB/oct". Include mix% if parallel. Max ~6 lines.'}},required:['bus','settings']}},
    {type:'function',name:'clear_plugin_settings',description:'Remove settings notes from a plugin on a bus.',parameters:{type:'object',properties:{bus:{type:'string',enum:['master','vocal','808','drums','fx']},plugin:{type:'string'},position:{type:'integer'}},required:['bus']}},
    {type:'function',name:'research',description:'Look up specific knowledge using Luna with live web search. USE THIS when you might bluff: specific producer/engineer techniques (Jaycen Joshua, Mike Dean, Murda Beatz, Wheezy, Cubeatz, Metro Boomin, etc.), exact plugin parameters/control names, current 2024–2026 plugin releases or trends, signature chains documented online, gear interviews. Returns a grounded answer with citations. Brief Kev with "hold on, let me check…" before calling. Do NOT use for stuff you obviously know (basic mixing concepts, his workbench state, common plugin features).',parameters:{type:'object',properties:{question:{type:'string',description:'Focused, specific question. "What is Jaycen Joshua\'s vocal bus chain?" beats "How do I mix vocals?". Include specific names/plugins where relevant.'},context:{type:'string',description:'Optional: 1-2 sentences of conversation context that help narrow the answer (genre, what Kev is trying to achieve, plugins he has).'}},required:['question']}},
-@@ -13283,6 +13470,37 @@ function fuzzyFindPlugin(name){
+@@ -13283,6 +13512,37 @@ function fuzzyFindPlugin(name){
    return best?best.p:null;
  }
  
@@ -891,7 +969,7 @@ index ffef046..0e3529b 100644
  function buildContextSummary(){
    const platform=document.getElementById('platformSelect').value;
    const t=METER_TARGETS[platform];
-@@ -13293,7 +13511,7 @@ function buildContextSummary(){
+@@ -13293,7 +13553,7 @@ function buildContextSummary(){
    });
    const chainByBus={};
    BUSES.forEach(b=>{chainByBus[b.id]=STATE.chain[b.id].map((p,i)=>{
@@ -900,7 +978,7 @@ index ffef046..0e3529b 100644
      if(!p.notes)return base;
      return `${base} — pinned: ${p.notes.replace(/\s*\n\s*/g,' | ').trim()}`;
    });});
-@@ -13314,7 +13532,8 @@ function buildContextSummary(){
+@@ -13314,7 +13574,8 @@ function buildContextSummary(){
      // Fix Queue. This is the surface Kev asks "about fix #02" against — the data
      // is right here, never ask him where he saw a fix.
      mix_check: buildMixCheckState(),
@@ -910,7 +988,7 @@ index ffef046..0e3529b 100644
    };
  }
  
-@@ -13443,7 +13662,7 @@ function buildMixCheckState(){
+@@ -13443,7 +13704,7 @@ function buildMixCheckState(){
        breakdown: bd ? {
          loudness_vs_target: bd.loudnessVsTarget,
          tonal_balance_deltas_db: bd.tonalBalanceDeltas,
@@ -919,7 +997,7 @@ index ffef046..0e3529b 100644
        } : null,
        fix_queue: {
          total: total,
-@@ -13502,6 +13721,7 @@ function buildMixCheckContextBlock(){
+@@ -13502,6 +13763,7 @@ function buildMixCheckContextBlock(){
          L.push('For technique advice, search and read the MWTM/YouTube knowledge base, cite only a source actually retrieved, and distinguish that advice from the measured queue finding. Recommend a plugin or parameter only when evidence and listening support it and choose from Kev\'s library. mark_fix_applied controls the full-mix queue only; do not use it for source fixes.');
        }else L.push('Source measurements are not ready. Do not infer them from the combined mix or an earlier stem.');
      }
@@ -927,7 +1005,7 @@ index ffef046..0e3529b 100644
      L.push('=== END SELECTED SOURCE TRACK ===');
      return L.join('\n');
    }
-@@ -13533,6 +13753,7 @@ function buildMixCheckContextBlock(){
+@@ -13533,6 +13795,7 @@ function buildMixCheckContextBlock(){
    });
    if (fq.current) L.push('');
    if (fq.current) L.push('ACTIVE (up next): ' + fq.current.id + ' — ' + fq.current.title + '. Walk through this item in conversation. Apply it and call mark_fix_applied only after Kev clearly says yes.');
@@ -935,7 +1013,7 @@ index ffef046..0e3529b 100644
    L.push('=== END MIX CHECK — LIVE STATE ===');
    return L.join('\n');
  }
-@@ -13570,6 +13791,7 @@ function buildHopeVoiceMixContextBlock(){
+@@ -13570,6 +13833,7 @@ function buildHopeVoiceMixContextBlock(){
        chart_curve_comparison:stem.chart_curve_comparison,
        selected_group:{status:stem.audition_spectrum_status,windows:stem.audition_spectrum_windows},
        sources,
@@ -943,7 +1021,7 @@ index ffef046..0e3529b 100644
        source_fix_queue:{
          total:stem.fix_queue.total,applied:stem.fix_queue.applied,
          dismissed:stem.fix_queue.dismissed,pending:stem.fix_queue.pending.map(slimFix)
-@@ -13602,7 +13824,7 @@ function buildHopeVoiceMixContextBlock(){
+@@ -13602,7 +13866,7 @@ function buildHopeVoiceMixContextBlock(){
        target_corridor:corridor?{label:corridor.label,points:corridor.points}:null
      },
      session_stems:s.session_stems,stem_sources:sources,breakdown:s.breakdown,
@@ -952,7 +1030,133 @@ index ffef046..0e3529b 100644
    })+'\nUse get_context only for exact spectrum points, corridor curve samples, or other detail not represented here. The full-mix corridor applies to the combined mix.';
  }
  // Keep the live voice call on the current source target. Rebuild from the
-@@ -15903,6 +16125,23 @@ function aimmNotebookLmCopyText(message){
+@@ -14006,6 +14270,105 @@ function buildResearchDigest(){
+ // stores metadata in YT_KB. The full transcripts are NOT loaded upfront —
+ // Hope calls read_yt_knowledge(video_id) on demand when a topic is relevant.
+ // buildResearchDigest() appends a summary section so Hope knows what's available.
++// Curated publisher/video metadata and paraphrased official documentation; never a fetched transcript.
++const AIMM_DAW_REFERENCE_SEEDS = [
++  {
++    "video_id": "5-e-72xajrQ",
++    "title": "ACE Studio CLI & MCP Tutorial: Smarter Workflow, Full Creative Control",
++    "channel": "ACE Studio",
++    "daw": "ace",
++    "source": "https://www.youtube.com/watch?v=5-e-72xajrQ",
++    "docs": [
++      "https://docs.acestudio.ai/ai-agent/external-agent-access.md",
++      "https://docs.acestudio.ai/ai-agent/external-agent-access/chatgpt-for-desktop.md"
++    ],
++    "blurb": "Reference overview (not a transcript): official ACE Studio tutorial presents external-agent connection at 00:40, building a vocal effects chain at 01:45, and track organization at 06:02. For an AIMM handoff, use the connected ACE Studio MCP/CLI assistant to inspect the active project and exact effect controls before editing. Read back actual changes; don't assume a Logic bus has an ACE equivalent.",
++    "url": "https://www.youtube.com/watch?v=5-e-72xajrQ",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  },
++  {
++    "video_id": "l6YdDQkgXIE",
++    "title": "ACE Studio Can Now Host Effect Plugins",
++    "channel": "ACE Studio",
++    "daw": "ace",
++    "source": "https://www.youtube.com/watch?v=l6YdDQkgXIE",
++    "docs": [
++      "https://docs.acestudio.ai/project/mixing/effects",
++      "https://docs.acestudio.ai/project/mixing/mixer"
++    ],
++    "blurb": "Reference overview (not a transcript): the official announcement describes inserting effects on individual ACE Studio tracks, including third-party plugins. ACE's mixer and FX panel expose track-level processing. Match specific track names and available effect identifiers; actual plugin preset or parameter support must be verified in the installed version.",
++    "url": "https://www.youtube.com/watch?v=l6YdDQkgXIE",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  },
++  {
++    "video_id": "cl53-VFNFmA",
++    "title": "Splice Create - The New DAW from Splice - First Thoughts!",
++    "channel": "AM Music",
++    "daw": "splice",
++    "source": "https://www.youtube.com/watch?v=cl53-VFNFmA",
++    "docs": [
++      "https://support.splice.com/en/articles/17915870-how-do-i-use-plugins-and-presets-in-create",
++      "https://support.splice.com/en/articles/17907403-how-do-i-use-rheo-in-create"
++    ],
++    "blurb": "Reference overview (not a transcript): the walkthrough's published chapters show layout at 00:15, returns/effects at 07:24, effects chains at 08:14 and AI assistant at 10:21. Official Create documentation confirms AU/VST3 effects are loaded through the device picker and Rheo can make track/effect changes. Check target selection and Assist mode before applying any exported chain.",
++    "url": "https://www.youtube.com/watch?v=cl53-VFNFmA",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  },
++  {
++    "video_id": "FX8-8wFg1mc",
++    "title": "Laidback Luke tries Splice Create",
++    "channel": "Splice · editorial reference",
++    "daw": "splice",
++    "source": "https://splice.com/blog/producers-try-splice-create/",
++    "docs": [
++      "https://splice.com/blog/laidback-luke-cook-ups/",
++      "https://support.splice.com/en/articles/17907403-how-do-i-use-rheo-in-create"
++    ],
++    "blurb": "Reference overview (not a transcript): Splice's editorial page links this Create walkthrough, describing voice-driven macro setup. Official Rheo guide documents Assist for changes and Point for guidance, selection context, and undo. Use exact track names, verify each requested effect and report unsupported parameters. Video embed linked by Splice; playback availability has not been tested.",
++    "url": "https://www.youtube.com/watch?v=FX8-8wFg1mc",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  },
++  {
++    "video_id": "zX5uAbOetUg",
++    "title": "Making an RnB track in THIS NEW DAW’s stock plugins",
++    "channel": "Splice · editorial reference",
++    "daw": "splice",
++    "source": "https://splice.com/blog/producers-try-splice-create/",
++    "docs": [
++      "https://support.splice.com/en/articles/17915870-how-do-i-use-plugins-and-presets-in-create",
++      "https://support.splice.com/en/articles/18233829-how-does-create-use-ai"
++    ],
++    "blurb": "Reference overview (not a transcript): the publisher describes Julie Schatz using Rheo for repetitive setup and separating drum MIDI for later mixing. Distinguish stock devices from third-party AU/VST3 plugins; don't assume a stock compressor is an equivalent substitute for the exact AIMM plugin. Video embed linked by Splice; playback availability has not been tested.",
++    "url": "https://www.youtube.com/watch?v=zX5uAbOetUg",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  },
++  {
++    "video_id": "ohuWU6MT1kg",
++    "title": "Trying Splice Create for First Time...(Jarreau Vandal)",
++    "channel": "Splice · editorial reference",
++    "daw": "splice",
++    "source": "https://splice.com/blog/producers-try-splice-create/",
++    "docs": [
++      "https://support.splice.com/en/articles/17907403-how-do-i-use-rheo-in-create",
++      "https://support.splice.com/en/articles/17788708-what-is-splice-create"
++    ],
++    "blurb": "Reference overview (not a transcript): Splice's feature describes trying Create with track-level assistance and MIDI workflow. For a mix handoff, Rheo's Assist mode is the action path; Point mode illustrates manual steps. Check labels and selected target before changes, then verify the resulting effect list. Video embed linked by Splice; playback availability has not been tested.",
++    "url": "https://www.youtube.com/watch?v=ohuWU6MT1kg",
++    "source_type": "daw_reference",
++    "chunks": 1,
++    "ingested": "2026-12-24"
++  }
++];
+ let YT_KB = { videos: [], loaded: false, error: null };
+ let YT_KB_LOAD_PROMISE = null;
+ 
+@@ -14020,7 +14383,8 @@ async function loadYtKb() {
+       const user = await fetch(AIMM_PROXY_URL.replace(/\/+$/, '') + '/kb/user-videos');
+       if (user.ok) userVideos = (await user.json()).videos || [];
+     } catch (_) {}
+-    YT_KB.videos = [...repoVideos, ...userVideos.filter(v => !repoVideos.some(r => r.video_id === v.video_id))];
++    const existing=[...repoVideos,...userVideos.filter(v=>!repoVideos.some(r=>r.video_id===v.video_id))];
++    YT_KB.videos=[...existing,...AIMM_DAW_REFERENCE_SEEDS.filter(v=>!existing.some(r=>r.video_id===v.video_id))];
+     YT_KB.loaded = true;
+     console.log('[YT_KB] loaded', YT_KB.videos.length, 'video(s)');
+     libraryRender();
+@@ -14130,7 +14494,8 @@ function loadKbSearchIndex() {
+   KB_SEARCH_LOAD_PROMISE = fetch('./docs/knowledge/kb-search-index.json', { cache: 'no-store' })
+     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+     .then(data => {
+-      KB_SEARCH_CHUNKS = Array.isArray(data) ? data : [];
++      const actual=Array.isArray(data)?data:[];
++      KB_SEARCH_CHUNKS=actual.concat(AIMM_DAW_REFERENCE_SEEDS.filter(v=>!actual.some(c=>c.video_id===v.video_id)).map(v=>({video_id:v.video_id,title:v.title,channel:v.channel,chunk:1,x:v.blurb,source_type:v.source_type})));
+       KB_SEARCH_LOAD_FAILED = false;
+       KB_SEARCH_DF = {};
+       let totalTokens = 0;
+@@ -15903,6 +16268,23 @@ function aimmNotebookLmCopyText(message){
    return aimmNotebookLmVisibleText(message)+(sources.length?'\n\nSources to add\n'+sources.map(source=>source.title+' — '+source.url).join('\n'):'');
  }
  
@@ -976,7 +1180,17 @@ index ffef046..0e3529b 100644
  function aichatRender(){
    const tEl = document.getElementById('aiChatTranscript');
    if (!tEl) return;
-@@ -15972,6 +16211,7 @@ function aichatRender(){
+@@ -15923,6 +16305,9 @@ function aichatRender(){
+       // template without Hope reading it aloud.
+       const isNbPrompt = m.role === 'system' && m.kind === 'notebooklm-prompt';
+       if(['breakdown','fix-action','fix-history','mix-move'].includes(m.kind))return '';
++      if(m.kind==='mixbus-export'){
++        return `<div class="aichat-msg ai" data-msg-idx="${i}"><div class="who">Hope</div><div class="body"><div class="aichat-msg-content"><strong>MixBus exports ready</strong><br>Logic Pro 13 · Splice Create · ACE Studio<br><a href="#mixbus-export" onclick="event.preventDefault();downloadMixBusCard(${i})" class="mixbus-chat-download">Download again (.zip)</a></div></div></div>`;
++      }
+       const cls='aichat-msg '+(isNbPrompt?'ai hope-card':(m.role==='ai'?'ai':(m.role==='system'?'system':'user')));
+       const who=isNbPrompt?('NotebookLM prompt for '+escapeHtml(m.topic||'this topic')):(m.role==='user'?'You':(m.role==='system'?'System':'Hope'));
+       let body = m.role === 'ai' ? aichatFormatMd(m.content) : escapeHtml(m.content);
+@@ -15972,6 +16357,7 @@ function aichatRender(){
      }).join('');
      aichatScrollToBottom();
    }
@@ -984,7 +1198,7 @@ index ffef046..0e3529b 100644
    const cnt = AICHAT.history.filter(m => m.role !== 'system').length;
    const cntEl = document.getElementById('aiChatMsgCount');
    if (cntEl) cntEl.textContent = cnt;
-@@ -16653,6 +16893,12 @@ function hopeKnowledgeDecision({tool,result,route='typed',confidence}={}){
+@@ -16653,6 +17039,12 @@ function hopeKnowledgeDecision({tool,result,route='typed',confidence}={}){
    if(HOPE_KB_DECISION.garbled)return{allow:false,usable:false,action:'repeat',message:'I heard “'+question+'”. Could you repeat that?'};
    if(tool==='transcript')return{allow:true,usable:HOPE_KB_DECISION.usable,action:'continue'};
    if(tool==='search_yt_knowledge'||tool==='read_yt_knowledge'){
@@ -997,7 +1211,7 @@ index ffef046..0e3529b 100644
      const hits=tool==='read_yt_knowledge'
        ? (result?.result?[{title:result.video||'',text:result.result,video_id:result.video_id||''}]:[])
        : (Array.isArray(result?.results)?result.results:[]);
-@@ -16732,7 +16978,7 @@ function hopeUsageToggleRoute(){
+@@ -16732,7 +17124,7 @@ function hopeUsageToggleRoute(){
    toast('Hope voice route → '+(mode==='usage'?'Deepgram':'ElevenLabs'));
  }
  const HOPE_USAGE_VOICE = {
@@ -1006,7 +1220,7 @@ index ffef046..0e3529b 100644
    turnId:0, lastObjectUrl:'', lastSpeechChars:0, lastSpeechCredits:null, speechSkipped:false,
    sessionTurns:0, sessionInputSeconds:0, sessionSpeechChars:0, sessionSpeechCredits:0,
    sessionSpeechCreditsKnown:true, sessionLlmCost:0, sessionLlmModel:'', sessionLlmInputTokens:0, sessionLlmOutputTokens:0, lunaAbort:null,
-@@ -16751,7 +16997,7 @@ function hopeUsageSelectTools(utterance){
+@@ -16751,7 +17143,7 @@ function hopeUsageSelectTools(utterance){
  }
  function hopeUsageLimitLunaTools(availableTools){
    if(availableTools.length<=LUNA_MAX_TOOLS)return availableTools;
@@ -1015,7 +1229,7 @@ index ffef046..0e3529b 100644
    console.error('[AIMM] Luna tool limit exceeded: '+availableTools.length+' tools; keeping priority tools and the earliest remaining tools (maximum '+LUNA_MAX_TOOLS+').');
    return [...availableTools.filter(t=>priority.has(t.name)),...availableTools.filter(t=>!priority.has(t.name))].slice(0,LUNA_MAX_TOOLS);
  }
-@@ -16793,7 +17039,7 @@ async function hopeUsageExecuteLunaCall(call,{signal,onStatus}={}){
+@@ -16793,7 +17185,7 @@ async function hopeUsageExecuteLunaCall(call,{signal,onStatus}={}){
    const def=TOOL_DEFS.find(t=>t.name===call.name);
    if(!def)return{args,result:{ok:false,error:'Unknown AIMM tool'}};
    if(onStatus)onStatus('Running '+call.name);
@@ -1024,7 +1238,7 @@ index ffef046..0e3529b 100644
    if(call.name==='search_yt_knowledge'||call.name==='read_yt_knowledge')hopeKnowledgeDecision({tool:call.name,result,route:'luna'});
    return{args,result};
  }
-@@ -16843,22 +17089,86 @@ function hopeUsageStopLiveStream(){
+@@ -16843,22 +17235,86 @@ function hopeUsageStopLiveStream(){
    if(socket&&socket.readyState<WebSocket.CLOSING){try{if(socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'CloseStream'}));socket.close(1000,'turn complete');}catch(_){}}
    hopeUsageStopTracks();
  }
@@ -1115,7 +1329,7 @@ index ffef046..0e3529b 100644
      hopeUsageStatus('Connecting to live speech…'+(greetingError?' Hope audio check failed: '+greetingError:''),true,!!greetingError);
      socket.onopen=()=>{
        if(socket!==HOPE_USAGE_VOICE.socket||!HOPE_USAGE_VOICE.continuous){try{socket.close();}catch(_){}return;}
-@@ -16870,7 +17180,9 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
+@@ -16870,7 +17326,9 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
        recorder.start(100);
        hopeUsageStatus('Listening · live Deepgram transcription. Speak naturally; pause when you’ve finished.'+(greetingError?' Hope audio check failed: '+greetingError:''),true,!!greetingError);
      };
@@ -1125,7 +1339,7 @@ index ffef046..0e3529b 100644
        let msg;try{msg=JSON.parse(e.data);}catch(_){return;}
        if(msg.type==='Error'){
          const detail=String(msg.description||msg.message||msg.error||msg.variant||JSON.stringify(msg)).slice(0,240);
-@@ -16880,19 +17192,46 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
+@@ -16880,19 +17338,46 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
        }
        if(msg.type!=='TurnInfo')return;
        const transcript=String(msg.transcript||'').trim();
@@ -1177,7 +1391,7 @@ index ffef046..0e3529b 100644
      socket.onerror=async()=>{
        if(socket!==HOPE_USAGE_VOICE.socket)return;
        hopeUsageStopLiveStream();HOPE_USAGE_VOICE.continuous=false;HOPE_USAGE_VOICE.recording=false;
-@@ -16917,16 +17256,17 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
+@@ -16917,16 +17402,17 @@ async function hopeUsageStartDeepgramStream(greetingError=''){
    }catch(e){
      if(socket){try{socket.close();}catch(_){}}
      if(stream)stream.getTracks().forEach(t=>{try{t.stop();}catch(_){}});
@@ -1198,7 +1412,7 @@ index ffef046..0e3529b 100644
    HOPE_USAGE_VOICE.sessionInputSeconds+=Math.max(0,(performance.now()-HOPE_USAGE_VOICE.startedAt)/1000);
    HOPE_USAGE_VOICE.startedAt=performance.now();
    HOPE_USAGE_VOICE.liveTranscript='';
-@@ -16937,7 +17277,7 @@ async function hopeUsageSendLiveTurn(text){
+@@ -16937,7 +17423,7 @@ async function hopeUsageSendLiveTurn(text){
    try{await aichatSend({voiceUsage:true,speakReply:true,source:'voice',hopeTurnId:turnId});}
    finally{
      HOPE_USAGE_VOICE.processing=false;
@@ -1207,7 +1421,7 @@ index ffef046..0e3529b 100644
      else{HOPE_USAGE_VOICE.recording=false;hopeUsageSetMode('usage');}
    }
  }
-@@ -16945,17 +17285,8 @@ async function hopeUsageToggle(){
+@@ -16945,17 +17431,8 @@ async function hopeUsageToggle(){
    // Create/resume the shared AudioContext inside this user gesture, before any await,
    // so later HOPE_TTS_TAP.attach() calls reuse a context the browser allowed to run.
    HOPE_TTS_TAP.prepare();
@@ -1226,7 +1440,7 @@ index ffef046..0e3529b 100644
    }
    if(HOPE_USAGE_VOICE.recording){
      HOPE_USAGE_VOICE.recording=false;
-@@ -16976,17 +17307,18 @@ async function hopeUsageToggle(){
+@@ -16976,17 +17453,18 @@ async function hopeUsageToggle(){
    if(EL.active||EL.connecting||EL.ending){hopeUsageStatus('A Live Agent session is still active or closing. End it and wait for it to finish before using Usage test.',false,true);return;}
    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hopeUsageStatus('Microphone recording is not available in this browser.',false,true);return;}
    HOPE_KB_STATE='unchecked';
@@ -1249,7 +1463,7 @@ index ffef046..0e3529b 100644
  }
  async function hopeUsageSpeak(reply,turnId,options={}){
    HOPE_USAGE_VOICE.lastSpeechChars=0;HOPE_USAGE_VOICE.lastSpeechCredits=null;
-@@ -17020,14 +17352,15 @@ async function hopeUsageSpeak(reply,turnId,options={}){
+@@ -17020,14 +17498,15 @@ async function hopeUsageSpeak(reply,turnId,options={}){
      hopeUsageSetMode('usage');
      hopeUsageStatus(hopeUsageTurnSummary(),true);
      await new Promise((resolve,reject)=>{
@@ -1267,7 +1481,7 @@ index ffef046..0e3529b 100644
        audio.play().catch(fail);
      });
      if(turnId===HOPE_USAGE_VOICE.turnId)hopeUsageStatus(hopeUsageTurnSummary());
-@@ -17038,15 +17371,313 @@ async function hopeUsageSpeak(reply,turnId,options={}){
+@@ -17038,15 +17517,313 @@ async function hopeUsageSpeak(reply,turnId,options={}){
    }
  }
  
@@ -1582,7 +1796,7 @@ index ffef046..0e3529b 100644
    const userMsg={role:'user',content:text||'(see attached image)',source:options.source||'voice'};
    if(pendingImage){userMsg.image={...pendingImage};AICHAT.pendingImage=null;renderAiChatImagePreview();}
    AICHAT.history.push(userMsg);input.value='';aichatRender();aichatSave();
-@@ -17067,21 +17698,24 @@ async function hopeUsageSendLunaTurn(options={}){
+@@ -17067,21 +17844,24 @@ async function hopeUsageSendLunaTurn(options={}){
    let ctxBlock='';
    try{
      const ctx=buildContextSummary();
@@ -1612,7 +1826,7 @@ index ffef046..0e3529b 100644
      speechQueue=speechQueue.then(()=>{
        if(turnId!==HOPE_USAGE_VOICE.turnId||abort.signal.aborted)return;
        return hopeUsageSpeak(spoken,turnId);
-@@ -17094,9 +17728,11 @@ async function hopeUsageSendLunaTurn(options={}){
+@@ -17094,9 +17874,11 @@ async function hopeUsageSendLunaTurn(options={}){
      if(flush&&speechRemainder.trim()){enqueueSpeech(speechRemainder);speechRemainder='';}
    };
    try{
@@ -1626,7 +1840,7 @@ index ffef046..0e3529b 100644
        if(!response.ok){
          const status=response.type==='opaqueredirect'?401:response.status;
          throw Object.assign(new Error(hopeChatRequestFailure(status)),{status});
-@@ -17110,29 +17746,34 @@ async function hopeUsageSendLunaTurn(options={}){
+@@ -17110,29 +17892,34 @@ async function hopeUsageSendLunaTurn(options={}){
        if(turnId!==HOPE_USAGE_VOICE.turnId)throw new DOMException('Voice turn replaced','AbortError');
        if(stream.errorMessage||incomplete||!completed){takeSpeechSentences(true);break;}
        const calls=(completed.output||[]).filter(item=>item.type==='function_call');
@@ -1665,7 +1879,7 @@ index ffef046..0e3529b 100644
      const uncached=Math.max(0,inputTokens-cachedTokens);
      const searchCost=hopeUsageLunaSearchFee(webSearchRequests);
      const cost=(uncached*.10+cachedTokens*.01+outputTokens*.50)/1e6+searchCost;
-@@ -17153,7 +17794,8 @@ async function hopeUsageSendLunaTurn(options={}){
+@@ -17153,7 +17940,8 @@ async function hopeUsageSendLunaTurn(options={}){
          ? hopeVagueVideoApplyModelReply(HOPE_KB_DECISION.vagueVideo,'').spokenAnswer
          : '';
        const reason=e.name==='TypeError'?hopeChatRequestFailure(0):(e.message||hopeChatRequestFailure(0));
@@ -1675,7 +1889,7 @@ index ffef046..0e3529b 100644
        AICHAT.history.push({role:'ai',content:failureReply,source:options.source||'voice'});
        aichatRender();aichatSave();
        if(vagueFallback){
-@@ -17162,10 +17804,12 @@ async function hopeUsageSendLunaTurn(options={}){
+@@ -17162,10 +17950,12 @@ async function hopeUsageSendLunaTurn(options={}){
          if(options.hopeTurnId===HOPE_USAGE_VOICE.turnId)hopeUsageStatus(hopeUsageTurnSummary());
        }else{
          aichatStatus(reason,'err');
@@ -1688,16 +1902,16 @@ index ffef046..0e3529b 100644
      if(HOPE_USAGE_VOICE.lunaAbort===abort)HOPE_USAGE_VOICE.lunaAbort=null;
      thinkEl.remove();AICHAT.busy=false;if(send)send.disabled=false;
    }
-@@ -17426,7 +18070,7 @@ async function buildDashboardDigest(){
+@@ -17426,7 +18216,7 @@ async function buildDashboardDigest(){
  // Tools added after the original bulk registration. This retained helper
  // registers any that are missing — idempotent (reuses same-name workspace
  // tools, append-only PATCH of the agent's tool_ids).
 -const AIMM_NEW_AGENT_TOOLS = ['memory_search', 'manage_roadmap_inbox', 'set_stem_selection', 'list_symptom_tiles', 'add_symptom_tile', 'delete_symptom_tile', 'uad_find', 'uad_set_owned', 'inventory_navigate', 'inventory_search', 'inventory_summary', 'inventory_set_favorite', 'vocal_favorites_read', 'vocal_favorites_apply', 'inventory_add_to_bus', 'inventory_status', 'inventory_duplicates', 'inventory_unused', 'inventory_reveal', 'inventory_move_to_unused', 'inventory_restore', 'inventory_move_to_trash', 'inventory_rescan', 'inventory_mark_vendor_app_checked', 'inventory_unmark_vendor_check', 'inventory_keep_newest_duplicates', 'snapshots_list', 'snapshots_read', 'snapshots_apply', 'snapshots_add_note', 'plugin_tags_read', 'plugin_tag_set', 'hidden_list', 'plugin_hide', 'reference_status', 'saved_targets_list', 'saved_target_apply', 'mixbus_load_preset', 'mixbus_auto_fill', 'settings_status', 'find_youtube_videos', 'cue_video', 'search_youtube_videos', 'read_video_transcript', 'add_video_to_library', 'open_library_channel', 'show_library_picks', 'add_videos_to_library', 'get_library_videos', 'unmark_fix_applied', 'skip_fix'];
-+const AIMM_NEW_AGENT_TOOLS = ['search_plugin_presets', 'set_plugin_preset', 'listen_to_audio', 'memory_search', 'manage_roadmap_inbox', 'set_stem_selection', 'list_symptom_tiles', 'add_symptom_tile', 'delete_symptom_tile', 'uad_find', 'uad_set_owned', 'inventory_navigate', 'inventory_search', 'inventory_summary', 'inventory_set_favorite', 'vocal_favorites_read', 'vocal_favorites_apply', 'inventory_add_to_bus', 'inventory_status', 'inventory_duplicates', 'inventory_unused', 'inventory_reveal', 'inventory_move_to_unused', 'inventory_restore', 'inventory_move_to_trash', 'inventory_rescan', 'inventory_mark_vendor_app_checked', 'inventory_unmark_vendor_check', 'inventory_keep_newest_duplicates', 'snapshots_list', 'snapshots_read', 'snapshots_apply', 'snapshots_add_note', 'plugin_tags_read', 'plugin_tag_set', 'hidden_list', 'plugin_hide', 'reference_status', 'saved_targets_list', 'saved_target_apply', 'mixbus_load_preset', 'mixbus_auto_fill', 'settings_status', 'find_youtube_videos', 'cue_video', 'search_youtube_videos', 'read_video_transcript', 'add_video_to_library', 'open_library_channel', 'show_library_picks', 'add_videos_to_library', 'get_library_videos', 'unmark_fix_applied', 'skip_fix'];
++const AIMM_NEW_AGENT_TOOLS = ['export_mixbus_plan', 'search_plugin_presets', 'set_plugin_preset', 'listen_to_audio', 'memory_search', 'manage_roadmap_inbox', 'set_stem_selection', 'list_symptom_tiles', 'add_symptom_tile', 'delete_symptom_tile', 'uad_find', 'uad_set_owned', 'inventory_navigate', 'inventory_search', 'inventory_summary', 'inventory_set_favorite', 'vocal_favorites_read', 'vocal_favorites_apply', 'inventory_add_to_bus', 'inventory_status', 'inventory_duplicates', 'inventory_unused', 'inventory_reveal', 'inventory_move_to_unused', 'inventory_restore', 'inventory_move_to_trash', 'inventory_rescan', 'inventory_mark_vendor_app_checked', 'inventory_unmark_vendor_check', 'inventory_keep_newest_duplicates', 'snapshots_list', 'snapshots_read', 'snapshots_apply', 'snapshots_add_note', 'plugin_tags_read', 'plugin_tag_set', 'hidden_list', 'plugin_hide', 'reference_status', 'saved_targets_list', 'saved_target_apply', 'mixbus_load_preset', 'mixbus_auto_fill', 'settings_status', 'find_youtube_videos', 'cue_video', 'search_youtube_videos', 'read_video_transcript', 'add_video_to_library', 'open_library_channel', 'show_library_picks', 'add_videos_to_library', 'get_library_videos', 'unmark_fix_applied', 'skip_fix'];
  async function registerInboxTool(){
    const sts=document.getElementById('regInboxToolStatus');
    const set=(m,ok)=>{if(sts){sts.textContent=m;sts.className='rt-key-status'+(ok===true?' ok':ok===false?' err':'');}};
-@@ -17618,7 +18262,29 @@ function hopeLibraryVideoIdsError(ids,max){
+@@ -17618,7 +18408,29 @@ function hopeLibraryVideoIdsError(ids,max){
    }
    return '';
  }
@@ -1727,7 +1941,7 @@ index ffef046..0e3529b 100644
    try{
      args=args||{};
      const previousInventoryNames={pluginhub_navigate:'inventory_navigate',pluginhub_search_inventory:'inventory_search',pluginhub_add_to_bus:'inventory_add_to_bus'};
-@@ -17630,7 +18296,7 @@ async function handleToolCall(name,args){
+@@ -17630,7 +18442,7 @@ async function handleToolCall(name,args){
        return await executeAichatTool(name, args || {});
      }
      switch(name){
@@ -1736,7 +1950,16 @@ index ffef046..0e3529b 100644
        case 'snapshots_list':return {ok:true,snapshots:(STATE.journal||[]).map(e=>({id:e.id,title:e.subject||'Untitled snapshot',type:e.type||'snapshot',created_at:e.ts,has_workbench:!!(e.workbenchSnapshot?.chain||e.chain)}))};
        case 'snapshots_read':{
          const e=(STATE.journal||[]).find(x=>x.id===args.id);if(!e)return {ok:false,reason:'Snapshot not found.'};
-@@ -17939,6 +18605,10 @@ async function handleToolCall(name,args){
+@@ -17774,7 +18586,7 @@ async function handleToolCall(name,args){
+         let tab_switched=false;
+         if(args.switch_to_library===true&&!tab.classList.contains('active')){if(typeof EL!=='undefined')EL.suppressNextTabChange=true;tab.click();tab_switched=true;}
+         const inLibrary=!youtube||!!kbVideo||!!known;
+-        const transcript_status=inLibrary?'in_library':hopePrefetchVideoTranscript(id).status;
++        const transcript_status=known?.source_type==='daw_reference'?'reference_notes':inLibrary?'in_library':hopePrefetchVideoTranscript(id).status;
+         return {ok:true,cued:true,video_id:selectedId,title:known?.title||external.title,transcript_status,tab_switched};
+       }
+       case 'search_youtube_videos':{
+@@ -17939,6 +18751,10 @@ async function handleToolCall(name,args){
          const publisherIdentity=label=>{const key=resolvePubKey('',label);return key==='other'?'other:'+invNorm(label):key;};
          const catalog=new Set(allPlugins().map(plugin=>invNorm(plugin.n)+'|'+publisherIdentity(PUBS[plugin.p]?.[0]||plugin.pLabel||plugin.p)));
          const results=groups.slice(offset,offset+limit).map(({group,updateStatus,latest,duplicate})=>({name:group.name,publisher:group.vendor,formats:Array.from(group.formats).sort(),versions:Array.from(group.versions).sort(),category:group.category||null,format_records:group.records,update_status:updateStatus,favorite:invIsFavorite(group.name,group.vendor),...(latest?{latest_version:latest}:{}),...(duplicate?{duplicate:true}:{}),mixbus_catalog_match:catalog.has(invNorm(group.name)+'|'+publisherIdentity(group.vendor))}));
@@ -1747,7 +1970,7 @@ index ffef046..0e3529b 100644
          return {ok:true,query,format:format||null,status:status||null,total:groups.length,offset,limit,has_more:offset+results.length<groups.length,results,synthetic:INV_SYNTHETIC_PREVIEW,source:INV_SYNTHETIC_PREVIEW?'synthetic preview sample — not an installed local scan':'local AIMM scan in this browser'};
        }
        case 'inventory_summary':{
-@@ -18040,6 +18710,7 @@ async function handleToolCall(name,args){
+@@ -18040,6 +18856,7 @@ async function handleToolCall(name,args){
          const scanned=invBuildGroups(INV_SCAN_ROWS).filter(group=>invNorm(group.name)===normName&&(!publisher||invNorm(group.vendor)===invNorm(publisher)));
          if(scanned.length!==1){const candidates=scanned.map(group=>group.vendor);throw new Error(scanned.length?'The scanned name is ambiguous. Specify one exact publisher: '+candidates.join(', ')+'.':'That exact plug-in is not present in the current local local AIMM scan. No MixBus changes were made.');}
          const group=scanned[0];
@@ -1755,7 +1978,7 @@ index ffef046..0e3529b 100644
          if(args.confirmed!==true)return {ok:true,needs_confirmation:true,summary:'Add '+group.name+' ('+group.vendor+') to the '+bus+' MixBus at stage '+stage+'.',count:1};
          const publisherIdentity=label=>{const key=resolvePubKey('',label);return key==='other'?'other:'+invNorm(label):key;},groupPublisherIdentity=publisherIdentity(group.vendor);
          const existing=allPlugins().find(plugin=>invNorm(plugin.n)===normName&&publisherIdentity(PUBS[plugin.p]?.[0]||plugin.pLabel||plugin.p)===groupPublisherIdentity);
-@@ -18054,6 +18725,19 @@ async function handleToolCall(name,args){
+@@ -18054,6 +18871,19 @@ async function handleToolCall(name,args){
          const verified=await hopeStoredState(state=>JSON.stringify(state.chain?.[bus]||[])===JSON.stringify(STATE.chain[bus])&&(!!existing||state.customPlugins?.some(p=>p.n===plugin.n&&p.p===plugin.p)));
          return verified?{ok:true,bus,plugin:plugin.n,publisher:group.vendor,added_to_library:!existing,stage:entry.s,position,chain:STATE.chain[bus].map((entry,index)=>`${index+1}. ${entry.n}`),message:'Added the scanned plug-in to MixBus.'}:{ok:false,reason:'Installed plug-in addition could not be verified in saved MixBus state.'};
        }
@@ -1775,7 +1998,7 @@ index ffef046..0e3529b 100644
        case 'set_stem_selection':{
          const api=window.mcStemAnalysis;
          const transport=window.mcTransport;
-@@ -18061,10 +18745,17 @@ async function handleToolCall(name,args){
+@@ -18061,10 +18891,17 @@ async function handleToolCall(name,args){
          if(!api||typeof api.snapshot!=='function'||typeof api.setSelection!=='function')throw new Error('Stem selection is not available in this session.');
          const snap=api.snapshot(),rows=Array.isArray(snap.sessionStems)?snap.sessionStems:[];
          const available=rows.filter(s=>s.status==='ok');
@@ -1795,7 +2018,7 @@ index ffef046..0e3529b 100644
          const selectionAction=['set','add','remove','clear'].includes(action);
          if(selectionAction&&action!=='clear'&&!Array.isArray(args.tracks))throw new Error('tracks must be an array of loaded stem names.');
          if(action==='play'&&args.tracks!==undefined&&!Array.isArray(args.tracks))throw new Error('tracks must be an array of loaded stem names.');
-@@ -18099,6 +18790,18 @@ async function handleToolCall(name,args){
+@@ -18099,6 +18936,18 @@ async function handleToolCall(name,args){
            else next=before.filter(key=>!requested.includes(key));
            changed=before.length!==next.length||before.some((key,i)=>key!==next[i]);
            if(changed&&!api.setSelection(next))throw new Error('The stem selection could not be applied. No selection change was confirmed.');
@@ -1814,7 +2037,7 @@ index ffef046..0e3529b 100644
          }
          switch(action){
            case 'play':operationResult=await transport.play();if(!operationResult)throw new Error('There is no decoded mix available to play. Load a WAV or aligned stems in Mix Check first.');break;
-@@ -18113,9 +18816,10 @@ async function handleToolCall(name,args){
+@@ -18113,9 +18962,10 @@ async function handleToolCall(name,args){
            if(eq&&!eq.classList.contains('active')){EL.suppressNextTabChange=true;eq.click();}
          }
          const after=api.snapshot(),selected=after.sessionStems.filter(s=>s.selected),byKey=new Map(after.sessionStems.map(s=>[s.key,s.trackName]));
@@ -1828,7 +2051,7 @@ index ffef046..0e3529b 100644
        }
        case 'save_preset':{
          // Voice-driven save. Bus defaults to "all" so a casual "save this" captures the whole session.
-@@ -18147,6 +18851,7 @@ async function handleToolCall(name,args){
+@@ -18147,6 +18997,7 @@ async function handleToolCall(name,args){
            const candidates=allPlugins().map(p=>{const hay=p.n.toLowerCase();return{n:p.n,score:qw.filter(w=>hay.includes(w)).length};}).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.n);
            throw new Error(`Plugin "${args.plugin}" is NOT in Kev's library. Closest matches he might own: ${candidates.join(', ')}. If none of those are right, call add_custom_plugin first.`);
          }
@@ -1836,10 +2059,13 @@ index ffef046..0e3529b 100644
          const entry={n:pl.n,p:pl.p,s:pl.s};
          if(args.position!=null){
            const idx=Math.max(0,Math.min(args.position-1,STATE.chain[bus].length));
-@@ -18241,10 +18946,26 @@ async function handleToolCall(name,args){
+@@ -18241,10 +19092,29 @@ async function handleToolCall(name,args){
          all.forEach(p=>{if(!byStage[p.s])byStage[p.s]=[];byStage[p.s].push(p.n);});
          return{count:all.length,custom_count:STATE.customPlugins.length,by_stage:byStage,digest:buildLibraryDigest()};
        }
++      case 'export_mixbus_plan':{
++        return prepareMixBusExport();
++      }
 +      case 'search_plugin_presets':{
 +        const result=await aimmPresetSearch(args.plugin,args.publisher,args.query||'');
 +        if(!result.ok)return result;
@@ -1863,7 +2089,35 @@ index ffef046..0e3529b 100644
          const text=(args.settings||'').trim();
          if(text)arr[idx].notes=text;else delete arr[idx].notes;
          delete arr[idx].notesOrig;
-@@ -18722,7 +19443,7 @@ async function handleToolCall(name,args){
+@@ -18540,6 +19410,14 @@ async function handleToolCall(name,args){
+         // ellipsis), not "first 300 chars plus an ellipsis" — kept exact so
+         // downstream budget math has a precise, documented overhead figure.
+         const queryEcho = query.length > 300 ? query.slice(0, 299) + '…' : query;
++        const dawQuery=String(query).toLowerCase();
++        const asksAce=/\b(?:ace studio|a studio|ace-studio)\b/.test(dawQuery),asksSplice=/\b(?:splice create|rheo)\b/.test(dawQuery);
++        if(asksAce||asksSplice){
++          const hits=AIMM_DAW_REFERENCE_SEEDS.filter(v=>(asksAce&&v.daw==='ace')||(asksSplice&&v.daw==='splice')).slice(0,n)
++            .map(v=>({video_id:v.video_id,title:v.title,channel:v.channel,chunk:1,text:v.blurb,source_type:'daw_reference',source_url:v.source,official_docs:v.docs}));
++          const results=[];for(const hit of hits){if(JSON.stringify({query:queryEcho,results:[...results,hit]}).length>3900)break;results.push(hit);}
++          if(results.length){hopeKnowledgeDecision({tool:'search_yt_knowledge',result:{results},route:'typed'});return {query:queryEcho,results_returned:results.length,results,note:'Curated tutorial references and official documentation, not video transcripts.'};}
++        }
+         const [bm25Hits, vectorPayload] = await Promise.all([
+           loadKbSearchIndex().then(() => kbSearchRetrieve(query, 25)),
+           kbVectorSearch(query, 25),
+@@ -18666,7 +19544,11 @@ async function handleToolCall(name,args){
+         // search_yt_knowledge -> read_yt_knowledge routing can chain these
+         // two calls in quick succession right after page load.
+         await ensureYtKbLoaded();
+-        const knownVideo = YT_KB.videos.find(v => v.video_id === reqId);
++        const knownVideo = YT_KB.videos.find(v => v.video_id === reqId)||AIMM_DAW_REFERENCE_SEEDS.find(v=>v.video_id===reqId);
++        if(knownVideo?.source_type==='daw_reference'){
++          const result={video_id:reqId,url:knownVideo.url,video:knownVideo.title,channel:knownVideo.channel,source_type:'daw_reference',source_url:knownVideo.source,official_docs:knownVideo.docs,query:String(args.query||''),chunks_matched:1,chunks_returned:1,result:knownVideo.blurb,note:'Curated reference notes, not a video transcript. Use official documentation for exact controls.'};
++          hopeKnowledgeDecision({tool:'read_yt_knowledge',result,route:'typed'});return result;
++        }
+         if (!knownVideo) throw new Error(`read_yt_knowledge: video_id "${reqId}" not found in knowledge base. Available: ${YT_KB.videos.map(v=>v.video_id).join(', ') || 'none loaded'}`);
+         let src = '';
+         try {
+@@ -18722,7 +19604,7 @@ async function handleToolCall(name,args){
            let truncated = false;
            if (result.length > MAX_BYTES) { result = result.slice(0, MAX_BYTES) + '\n\n[truncated]'; truncated = true; }
            const readResult = {
@@ -1872,7 +2126,7 @@ index ffef046..0e3529b 100644
              channel: knownVideo.channel,
              query: q,
              chunks_matched: hits.length,
-@@ -18739,7 +19460,7 @@ async function handleToolCall(name,args){
+@@ -18739,7 +19621,7 @@ async function handleToolCall(name,args){
          let truncated = false;
          if (result.length > MAX_BYTES) { result = result.slice(0, MAX_BYTES) + '\n\n[truncated]'; truncated = true; }
          const readResult = {
@@ -1881,7 +2135,7 @@ index ffef046..0e3529b 100644
            channel: knownVideo.channel,
            total_chunks: knownVideo.chunks,
            note: 'Showing first 3 chunks — pass a query to find specific content.',
-@@ -19040,6 +19761,7 @@ async function handleToolCall(name,args){
+@@ -19040,6 +19922,7 @@ async function handleToolCall(name,args){
          return{ok:true,topic:topic,placed:'transcript',copy_button:true,sources_added:sources.length};
        }
        case 'mark_fix_applied':{
@@ -1889,7 +2143,7 @@ index ffef046..0e3529b 100644
          if(buildSelectedStemAnalysisState())throw new Error('A source stem is selected. mark_fix_applied changes only the full-mix queue; use the source track Fix Queue controls for stem progress.');
          // R3 Step 7 (Markey) + board item 15. Advance the Fix Queue when Kev
          // says he's handled the current fix. Same window.mcFixQueue.markApplied
-@@ -19919,8 +20641,8 @@ async function elStart(startOptions={}){
+@@ -19919,8 +20802,8 @@ async function elStart(startOptions={}){
      // research material is retrieved through tools only when the question needs it.
      // Keep call-start context small: no duplicate long prompt, full plugin list,
      // research digest, or app manual. Detailed information stays available by tool.
@@ -1900,7 +2154,7 @@ index ffef046..0e3529b 100644
      const initialStemVoiceState = {target:buildSelectedStemAnalysisState()?'stem':'mix',context:buildHopeVoiceMixContextBlock()};
      // Preserve a small amount of durable user context without resending the
      // entire profile dossier on every call.
-@@ -20043,8 +20765,10 @@ async function elStart(startOptions={}){
+@@ -20043,8 +20926,10 @@ async function elStart(startOptions={}){
        const toolName = def.name;
        clientTools[toolName] = async (args) => {
          try {
@@ -1911,7 +2165,7 @@ index ffef046..0e3529b 100644
            const result = await handleToolCall(toolName, args || {});
            console.log('[EL tool]', toolName, args || {}, '→', result);
            return JSON.stringify(result == null ? {ok:true} : result);
-@@ -20280,7 +21004,8 @@ async function elStart(startOptions={}){
+@@ -20280,7 +21165,8 @@ async function elStart(startOptions={}){
          EL.lastEventAt = Date.now();
          EL.idleWarned = false;
          const role = source === 'ai' ? 'ai' : 'user';
@@ -1921,7 +2175,7 @@ index ffef046..0e3529b 100644
          // Mirror into AICHAT.history. Cap is enforced by aichatSave's slice(-50).
          try {
            let text = String(message);
-@@ -20293,6 +21018,8 @@ async function elStart(startOptions={}){
+@@ -20293,6 +21179,8 @@ async function elStart(startOptions={}){
            if (role === 'ai'){
              text = text.replace(/\s?\[[a-z][a-z\s'-]{0,40}\]\s?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
            }
@@ -1930,7 +2184,7 @@ index ffef046..0e3529b 100644
            AICHAT.history.push({ role, content: text, source: 'voice', ts: Date.now() });
            aichatRender();
            aichatSave();
-@@ -20401,6 +21128,7 @@ async function elEnd(reason){
+@@ -20401,6 +21289,7 @@ async function elEnd(reason){
  }
  
  function elCleanup(){
@@ -1938,7 +2192,7 @@ index ffef046..0e3529b 100644
    EL.active = false;
    EL.connecting = false;
    // Stale end-during-connect flag must not survive into the next call.
-@@ -21694,7 +22422,7 @@ function spaceCooldownOk(){
+@@ -21694,7 +22583,7 @@ function spaceCooldownOk(){
  }
  document.addEventListener('keydown', e=>{
    if (e.code !== 'Space' && e.key !== ' ') return;
@@ -1947,7 +2201,7 @@ index ffef046..0e3529b 100644
    if (e.repeat){
      const emptyComposerSpaceStart=e.target?.id==='aiChatInput'&&!String(e.target.value||'').trim();
      const draftComposerVoiceStart=e.target?.id==='aiChatInput'&&e.shiftKey;
-@@ -21707,11 +22435,11 @@ document.addEventListener('keydown', e=>{
+@@ -21707,11 +22596,11 @@ document.addEventListener('keydown', e=>{
    // EL.ending included: presses while the previous end is settling are
    // swallowed (preventDefault, no action) rather than falling through to
    // the start path below.
@@ -1964,7 +2218,7 @@ index ffef046..0e3529b 100644
    }
    if (EL.active || EL.connecting || EL.ending){
      e.preventDefault();
-@@ -23861,7 +24589,7 @@ csInit('csPlatform');
+@@ -23861,7 +24750,7 @@ csInit('csPlatform');
      button.disabled=mcSpotifyCompanionConnectBusy;
      button.textContent=mcSpotifyCompanionConnected?'Connected':'Connect';
      button.setAttribute('data-connected',String(mcSpotifyCompanionConnected));
@@ -1973,7 +2227,7 @@ index ffef046..0e3529b 100644
      if(stateLabel)stateLabel.textContent=mcSpotifyCompanionConnected?'Connected':'Disconnected';
    }
    function mcSpotifyStartCompanionPolling(){
-@@ -25858,6 +26586,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25858,6 +26747,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      let rev=0;                  // analysisRev — bumps on every derive()/recompute()
      let lastR=null;             // last analysis object seen (for recompute/breakdownData)
      let hopeAnswers={};         // successful explanations for this analysis revision
@@ -1981,7 +2235,7 @@ index ffef046..0e3529b 100644
      let hopeInflight=new Set();
      let hopeFailed=new Map();
      const cbs=[];               // onChange subscribers
-@@ -25889,7 +26618,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25889,7 +26779,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      }
      function hopeFingerprint(it,move=groundedMove(it)){return JSON.stringify([it.title,it.why,move]);}
      function restoreHope(){
@@ -1990,7 +2244,7 @@ index ffef046..0e3529b 100644
        try{const saved=JSON.parse(localStorage.getItem(HOPE_LS)||'null');
          if(saved&&saved.sig===sig&&saved.rev===rev&&saved.answers&&typeof saved.answers==='object')hopeAnswers=saved.answers;
        }catch(_){}
-@@ -25902,7 +26631,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25902,7 +26792,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        const move=String(generated||it.move||'').trim();
        return /^(?:ask hope|analysing|move_pending)\b/i.test(move)?'':move;
      }
@@ -2029,7 +2283,7 @@ index ffef046..0e3529b 100644
        const saved=hopeAnswers[it.id];
        if(saved&&saved.fingerprint===hopeFingerprint(it))return saved.text;
        if(hopeFailed.has(it.id))return hopeFailed.get(it.id).message;
-@@ -25923,7 +26683,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25923,7 +26844,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        return error;
      }
      async function explainSelected(it){
@@ -2038,7 +2292,7 @@ index ffef046..0e3529b 100644
        const move=groundedMove(it);
        const fingerprint=hopeFingerprint(it,move);
        if(hopeAnswers[it.id]?.fingerprint===fingerprint)return;
-@@ -26268,7 +27028,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26268,7 +27189,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
          loudnessVsTarget:{ lufsI: hasLi?Math.round(li*10)/10:null, targetLufs: target, deltaDb: deltaDb, plr: plr, verdict: verdict },
          tonalBalanceDeltas:{ low: bandDelta(20,250), mid: bandDelta(250,4000), high: bandDelta(4000,20000) },
          transientRead:{ character: character, crestDb: crest, note: note },
@@ -2047,7 +2301,7 @@ index ffef046..0e3529b 100644
        };
      }
  
-@@ -26290,7 +27050,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26290,7 +27211,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        h+='</div><div class="mcq-transport" data-stem-transport></div></div><div class="mcq-detail" data-id="'+esc(it.id)+'"><h3 class="mcq-title">'+esc(it.title)+(state==='dismissed'?'<span class="mcq-skipped"> · skipped</span>':'')+'</h3>';
        h+='<div class="mcq-section"><span class="mcq-section-label">What we measured</span>'+esc(it.why)+'</div>';
        const note=hopeText(it);
@@ -2056,7 +2310,7 @@ index ffef046..0e3529b 100644
        h+='</div></div>';
        const focused=document.activeElement;
        const transportFocus=focused?.closest('[data-stem-transport]')&&host.contains(focused)
-@@ -26317,7 +27077,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26317,7 +27238,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      return { derive, recompute, onChange, list:publicList, current, selected, select, render,
               previous:()=>navigate(-1), next:()=>navigate(1), selectedIndex, status,
               markApplied, unmarkApplied, mostRecentlyApplied, mostRecentlyDismissed, dismiss, restore,
@@ -2065,7 +2319,7 @@ index ffef046..0e3529b 100644
    })();
    window.MC_FIXQUEUE=MC_FIXQUEUE;
    // The EXACT §4 contract surface — Markey's Step 7 is built against this.
-@@ -26376,7 +27136,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26376,7 +27297,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        }
  
        function pushRead(d, list){
@@ -2074,7 +2328,7 @@ index ffef046..0e3529b 100644
          if (typeof AICHAT === 'undefined' || !Array.isArray(AICHAT.history)) return;
          const sig = (d && d.fileSignature) || '';
          const txt = (read && read.trim()) ? read.trim() : localRead(d, list);
-@@ -26393,6 +27153,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26393,6 +27314,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
            window.mcFixQueue.breakdownData().analysisRev === thisRev;
          if (rev === thisRev && (read || Object.keys(movesById).length)) return;
          rev = thisRev; movesById = {}; read = '';
@@ -2082,7 +2336,7 @@ index ffef046..0e3529b 100644
          if (!list || !list.length){
            pushRead(d, list); return;
          }
-@@ -26508,18 +27269,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26508,18 +27430,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
            const before = AICHAT.history.length;
            AICHAT.history = AICHAT.history.filter(m => !(m && (
              ['breakdown','fix-action','fix-history','mix-move','mc-advance'].includes(m.kind) ||
@@ -2104,7 +2358,7 @@ index ffef046..0e3529b 100644
          try {
            EL.conversation.sendContextualUpdate(
              buildMixCheckContextBlock() +
-@@ -27107,6 +27868,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27107,6 +28029,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      refAvg=null;refAvgLastPlayhead=null;stemLiveSpectrumCache.clear();stemPlaybackSpectrumBuild();
      stemRenderRows();
    }
@@ -2135,7 +2389,7 @@ index ffef046..0e3529b 100644
    function stemApplySelection(keys){
      const rows=(stemSession||[]).filter(s=>s.status==='ok'),valid=new Set(rows.map(s=>s.key));
      if(!Array.isArray(keys)||keys.some(key=>!valid.has(key)))return false;
-@@ -27119,8 +27904,19 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27119,8 +28065,19 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      stemSpectrumBuildAuditionGroup();
      stemReviewEmit('selected');return true;
    }
@@ -2156,7 +2410,7 @@ index ffef046..0e3529b 100644
      select(key){
        if(key!==null&&!(stemSession||[]).some(s=>s.key===key&&s.status==='ok'))return false;
        const next=key===null?[]:(stemAuditionKeys.includes(key)?stemAuditionKeys.filter(k=>k!==key):[...stemAuditionKeys,key]);
-@@ -27559,6 +28355,62 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27559,6 +28516,62 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      await refApplyLoadedBuffer(buf,{name:file.name,size:file.size,lastModified:file.lastModified,bits});
    };
  
@@ -3149,10 +3403,10 @@ index 0000000..b610e8b
 + b.close()
 diff --git a/tests/test-coaching-layout.py b/tests/test-coaching-layout.py
 new file mode 100644
-index 0000000..34b8088
+index 0000000..7361433
 --- /dev/null
 +++ b/tests/test-coaching-layout.py
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,74 @@
 +from pathlib import Path
 +import os, tempfile
 +from playwright.sync_api import sync_playwright
@@ -3198,14 +3452,31 @@ index 0000000..34b8088
 + assert plan['buses'][2]['plugins'][0]['coaching_notes']==['Match output level; bypass if unnecessary']
 + md=p.evaluate("mixBusExportMarkdown(mixBusExportPlan('logic'))")
 + assert 'Do not replace' in md and 'Decapitator' in md and 'Mix: 20%' in md and 'Hope’s note' in md
-+ p.locator('#exportMixBusBtn').click()
-+ assert p.locator('#mixbusExportDialog').is_visible()
-+ with p.expect_download() as dl:p.get_by_role('button',name='Download .json',exact=True).click()
-+ import json
-+ assert json.loads(Path(dl.value.path()).read_text())==plan
-+ with p.expect_download() as dl:p.get_by_role('button',name='Download .md',exact=True).click()
-+ assert Path(dl.value.path()).read_text()==md
-+ p.get_by_role('button',name='Close',exact=True).click()
++ import zipfile
++ before=p.evaluate("JSON.stringify(STATE.chain)")
++ with p.expect_download() as dl:result=p.evaluate("async()=>await handleToolCall('export_mixbus_plan',{})")
++ assert result['card_ready'] and result['download_started'] and result['plugin_count']==5
++ assert dl.value.suggested_filename=='AIMM-MixBus-all.zip'
++ with zipfile.ZipFile(dl.value.path()) as z:
++  assert z.testzip() is None
++  names=z.namelist();assert names==['AIMM-MixBus-logic.md','AIMM-MixBus-splice.md','AIMM-MixBus-ace.md']
++  docs=[z.read(n).decode('utf-8') for n in names]
++  assert 'Audio Unit' in docs[0] and 'Rheo' in docs[1] and 'MCP/CLI' in docs[2]
++  for doc in docs:assert 'Decapitator' in doc and 'Mix: 20%' in doc and 'Hope’s note' in doc
++ assert p.evaluate("JSON.stringify(STATE.chain)")==before
++ assert p.get_by_role('link',name='Download again (.zip)').count()==1
++ p.evaluate("STATE.chain['808']=[];renderChain();saveState()")
++ with p.expect_download() as dl:p.get_by_role('link',name='Download again (.zip)').click()
++ with zipfile.ZipFile(dl.value.path()) as z:assert 'Decapitator' in z.read('AIMM-MixBus-logic.md').decode()
++ p.reload();p.get_by_role('link',name='Download again (.zip)').wait_for()
++ with p.expect_download() as dl:p.get_by_role('link',name='Download again (.zip)').click()
++ with zipfile.ZipFile(dl.value.path()) as z:assert z.namelist()==names and 'Decapitator' in z.read(names[0]).decode()
++ p.wait_for_function("YT_KB.loaded && YT_KB.videos.some(x=>x.video_id==='5-e-72xajrQ')")
++ for query,vid in [('ACE Studio MCP effects chain','5-e-72xajrQ'),('Splice Create Rheo mixers and plugins','cl53-VFNFmA')]:
++  result=p.evaluate("async(q)=>await handleToolCall('search_yt_knowledge',{query:q})",query)
++  assert any(x['video_id']==vid and x['source_type']=='daw_reference' for x in result['results'])
++  note=p.evaluate("async(id)=>await handleToolCall('read_yt_knowledge',{video_id:id,query:'plugin effect'})",vid)
++  assert note['source_type']=='daw_reference' and note['official_docs'] and 'not a video transcript' in note['note']
 + assert not errors,errors
 + p.screenshot(path=str(Path(tempfile.gettempdir())/'aimm-coaching-layout.png'),full_page=True)
 + print('PASS five exact fixture chains, separate right notes, matched fonts, edit round-trip, transient thinking lifecycle, no browser errors')
