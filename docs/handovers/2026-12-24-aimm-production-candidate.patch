@@ -622,7 +622,7 @@ index 04e9ea2..0ff5597 100644
        "type": "object",
        "properties": {
 diff --git a/standalone/assets/index.html b/standalone/assets/index.html
-index ffef046..833aafe 100644
+index ffef046..f2dde29 100644
 --- a/standalone/assets/index.html
 +++ b/standalone/assets/index.html
 @@ -329,7 +329,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
@@ -2373,7 +2373,100 @@ index ffef046..833aafe 100644
      if(stateLabel)stateLabel.textContent=mcSpotifyCompanionConnected?'Connected':'Disconnected';
    }
    function mcSpotifyStartCompanionPolling(){
-@@ -25858,6 +26760,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25423,7 +26325,7 @@ csInit('csPlatform');
+     const tile=document.getElementById('mcTempoTile'),value=document.getElementById('mcTempo');if(!tile||!value)return false;
+     // A real BPM takes priority over a stale .na dot, including restored values.
+     const hasTempo=Number.parseFloat(value.textContent)>0,tapped=!!mcTempoSource&&tappedTempoFor===mcTempoSource;
+-    const interactive=!!mcTempoSource&&(!hasTempo||tapped),awaiting=interactive&&(!hasTempo||mcTapTimes.length===1);
++    const interactive=!!mcTempoSource&&(!hasTempo||tapped||document.getElementById('mcdTempo')?.classList.contains('warn')),awaiting=interactive&&(!hasTempo||mcTapTimes.length===1);
+     tile.classList.toggle('is-tappable',interactive);
+     tile.classList.toggle('is-awaiting-tap',awaiting);
+     if(interactive){tile.setAttribute('role','button');tile.setAttribute('tabindex','0');tile.setAttribute('aria-label','Tap tempo');}
+@@ -25447,7 +26349,56 @@ csInit('csPlatform');
+     const dot=document.getElementById('mcdTempo');if(dot)dot.className='mc-d ok';
+     stemPlayerSyncMetadata();
+   }
+-  const _mcTempoCache=new WeakMap();
++  // Tempo metadata is evidence of the exporting DAW's grid, not a new
++  // measurement. Only use constant, agreeing source markers; never collapse
++  // a tempo map into a single BPM or trust one stem over conflicting stems.
++  const _mcTempoCache=new WeakMap(),_mcTempoSourceHint=new WeakMap();
++  function mcReadWavTempo(ab){
++    try{
++      const dv=new DataView(ab),tag=(o)=>String.fromCharCode(dv.getUint8(o),dv.getUint8(o+1),dv.getUint8(o+2),dv.getUint8(o+3));
++      if(dv.byteLength<12||tag(0)!=='RIFF'||tag(8)!=='WAVE')return null;
++      const markers=[];
++      const limit=Math.min(dv.byteLength,8+dv.getUint32(4,true));
++      for(let off=12;off+8<=limit;){
++        const size=dv.getUint32(off+4,true),end=off+8+size;
++        if(end>limit)return null;
++        if(tag(off)==='LIST'&&size>=4&&tag(off+8)==='adtl'){
++          for(let sub=off+12;sub+8<=end;){
++            const n=dv.getUint32(sub+4,true),stop=sub+8+n;
++            if(stop>end)return null;
++            if(tag(sub)==='labl'&&n>4&&n<=256){
++              const label=new TextDecoder().decode(new Uint8Array(ab,sub+12,n-4)).replace(/\0+$/,'').trim();
++              const m=/^Tempo:\s*(\d+(?:\.\d+)?)$/i.exec(label);
++              if(m){const bpm=Number(m[1]);if(!Number.isFinite(bpm)||bpm<30||bpm>320)return null;markers.push(bpm);}
++            }
++            sub=stop+(n&1);
++          }
++        }
++        off=end+(size&1);
++      }
++      return mcTempoConsensus(markers);
++    }catch(_){return null;}
++  }
++  function mcTempoConsensus(values){
++    if(!values.length||values.some(v=>!Number.isFinite(v)||v<30||v>320))return null;
++    return Math.max(...values)-Math.min(...values)<=.05?Number((values.reduce((a,b)=>a+b,0)/values.length).toFixed(2)):null;
++  }
++  function mcReconcileTempo(source,detected,local){
++    const valid=b=>Number.isFinite(b)&&b>=30&&b<=320;
++    const close=(a,b)=>valid(a)&&valid(b)&&Math.abs(a-b)<=Math.max(1,a*.015);
++    if(valid(source)){
++      // Respect the detector's half/double-time grid only when it agrees with
++      // the source tempo; otherwise retain the source grid and disclose why.
++      const alternate=[source*2,source/2].find(v=>valid(v)&&(close(v,detected)||(!valid(detected)&&close(v,local))));
++      const bpm=close(source,detected)?source:alternate??source;
++      const conflicting=valid(detected)&&!close(bpm,detected)&&!close(source,detected);
++      return {bpm:Math.round(bpm),label:Math.round(bpm)+' bpm (file)',kind:'ok',note:'Source tempo '+source+' BPM'+(bpm!==source?' (half/double-time grid)':'')+(conflicting?'; audio estimate '+detected+' disagreed':'')};
++    }
++    if(!valid(detected)&&!valid(local))return {bpm:null,label:'– –',kind:'na',note:'No reliable tempo estimate'};
++    const bpm=valid(local)?local:detected;
++    const agreement=valid(detected)&&valid(local)&&(close(local,detected)||close(local*2,detected)||close(local/2,detected));
++    return {bpm:agreement?Math.round(detected):Math.round(bpm),label:(agreement?Math.round(detected):Math.round(bpm))+' bpm approx',kind:agreement?'ok':'warn',note:agreement?'Independent rhythm estimates agree, possibly half/double-time':(valid(detected)&&valid(local)?'Beat estimates disagree: '+detected+' vs '+local+' BPM. Check against the DAW or tap tempo.':'Single unverified rhythm estimate; check against the DAW.')};
++  }
+   async function mcDetectTempo(buf){
+     const source=mcTempoSource,generation=mcTempoGeneration;
+     const current=()=>source===mcTempoSource&&generation===mcTempoGeneration&&tappedTempoFor!==source;
+@@ -25455,15 +26406,21 @@ csInit('csPlatform');
+     const setRow=t=>{const e=document.getElementById('mcTempo');if(e){e.textContent=t;mcFitTileV(e);}stemPlayerSyncMetadata();};
+     const setDot=c=>{const e=document.getElementById('mcdTempo');if(e)e.className='mc-d '+c;};
+     if(!buf)return null;
+-    if(_mcTempoCache.has(buf)){const v=_mcTempoCache.get(buf);setRow(v==null?'– –':v+' bpm');setDot(v==null?'na':'ok');return v;}
++    const render=v=>{if(current()){setRow(v.label);setDot(v.kind);const e=document.getElementById('mcTempo');if(e)e.title=v.note;}return v.bpm;};
++    if(_mcTempoCache.has(buf))return render(_mcTempoCache.get(buf));
+     setRow('estimating…');setDot('na');
+     const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
++    let detected=null;
++    const hint=_mcTempoSourceHint.get(buf);
+     try{
+       const mod=await withTimeout(import('https://esm.sh/web-audio-beat-detector@8.2.39'),8000);
+       const bpm=await withTimeout(mod.analyze(buf),8000),rounded=Math.round(bpm);
+-      if(!isFinite(rounded)||rounded<=0)throw new Error('bad bpm');
+-      _mcTempoCache.set(buf,rounded);if(current()){setRow(rounded+' bpm');setDot('ok');}return rounded;
+-    }catch(_){_mcTempoCache.set(buf,null);if(current()){setRow('– –');setDot('na');}return null;}
++      if(Number.isFinite(rounded)&&rounded>=30&&rounded<=320)detected=rounded;
++    }catch(_){}
++    if(!current())return null;
++    const local=Number.isFinite(hint)&&Number.isFinite(detected)?null:mcEstimateTempoLocal(buf);
++    const result=mcReconcileTempo(hint,detected,local);
++    _mcTempoCache.set(buf,result);return render(result);
+   }
+   // Band energy and onset strength at >=200 Hz; decimate to bound main-thread work.
+   const _mcSpotifyTempoCache=new WeakMap();
+@@ -25858,6 +26815,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      let rev=0;                  // analysisRev — bumps on every derive()/recompute()
      let lastR=null;             // last analysis object seen (for recompute/breakdownData)
      let hopeAnswers={};         // successful explanations for this analysis revision
@@ -2381,7 +2474,7 @@ index ffef046..833aafe 100644
      let hopeInflight=new Set();
      let hopeFailed=new Map();
      const cbs=[];               // onChange subscribers
-@@ -25889,7 +26792,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25889,7 +26847,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      }
      function hopeFingerprint(it,move=groundedMove(it)){return JSON.stringify([it.title,it.why,move]);}
      function restoreHope(){
@@ -2390,7 +2483,7 @@ index ffef046..833aafe 100644
        try{const saved=JSON.parse(localStorage.getItem(HOPE_LS)||'null');
          if(saved&&saved.sig===sig&&saved.rev===rev&&saved.answers&&typeof saved.answers==='object')hopeAnswers=saved.answers;
        }catch(_){}
-@@ -25902,7 +26805,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25902,7 +26860,38 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        const move=String(generated||it.move||'').trim();
        return /^(?:ask hope|analysing|move_pending)\b/i.test(move)?'':move;
      }
@@ -2429,7 +2522,7 @@ index ffef046..833aafe 100644
        const saved=hopeAnswers[it.id];
        if(saved&&saved.fingerprint===hopeFingerprint(it))return saved.text;
        if(hopeFailed.has(it.id))return hopeFailed.get(it.id).message;
-@@ -25923,7 +26857,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -25923,7 +26912,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        return error;
      }
      async function explainSelected(it){
@@ -2438,7 +2531,7 @@ index ffef046..833aafe 100644
        const move=groundedMove(it);
        const fingerprint=hopeFingerprint(it,move);
        if(hopeAnswers[it.id]?.fingerprint===fingerprint)return;
-@@ -26268,7 +27202,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26268,7 +27257,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
          loudnessVsTarget:{ lufsI: hasLi?Math.round(li*10)/10:null, targetLufs: target, deltaDb: deltaDb, plr: plr, verdict: verdict },
          tonalBalanceDeltas:{ low: bandDelta(20,250), mid: bandDelta(250,4000), high: bandDelta(4000,20000) },
          transientRead:{ character: character, crestDb: crest, note: note },
@@ -2447,7 +2540,7 @@ index ffef046..833aafe 100644
        };
      }
  
-@@ -26290,7 +27224,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26290,7 +27279,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        h+='</div><div class="mcq-transport" data-stem-transport></div></div><div class="mcq-detail" data-id="'+esc(it.id)+'"><h3 class="mcq-title">'+esc(it.title)+(state==='dismissed'?'<span class="mcq-skipped"> · skipped</span>':'')+'</h3>';
        h+='<div class="mcq-section"><span class="mcq-section-label">What we measured</span>'+esc(it.why)+'</div>';
        const note=hopeText(it);
@@ -2456,7 +2549,7 @@ index ffef046..833aafe 100644
        h+='</div></div>';
        const focused=document.activeElement;
        const transportFocus=focused?.closest('[data-stem-transport]')&&host.contains(focused)
-@@ -26317,7 +27251,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26317,7 +27306,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      return { derive, recompute, onChange, list:publicList, current, selected, select, render,
               previous:()=>navigate(-1), next:()=>navigate(1), selectedIndex, status,
               markApplied, unmarkApplied, mostRecentlyApplied, mostRecentlyDismissed, dismiss, restore,
@@ -2465,7 +2558,7 @@ index ffef046..833aafe 100644
    })();
    window.MC_FIXQUEUE=MC_FIXQUEUE;
    // The EXACT §4 contract surface — Markey's Step 7 is built against this.
-@@ -26376,7 +27310,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26376,7 +27365,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
        }
  
        function pushRead(d, list){
@@ -2474,7 +2567,7 @@ index ffef046..833aafe 100644
          if (typeof AICHAT === 'undefined' || !Array.isArray(AICHAT.history)) return;
          const sig = (d && d.fileSignature) || '';
          const txt = (read && read.trim()) ? read.trim() : localRead(d, list);
-@@ -26393,6 +27327,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26393,6 +27382,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
            window.mcFixQueue.breakdownData().analysisRev === thisRev;
          if (rev === thisRev && (read || Object.keys(movesById).length)) return;
          rev = thisRev; movesById = {}; read = '';
@@ -2482,7 +2575,7 @@ index ffef046..833aafe 100644
          if (!list || !list.length){
            pushRead(d, list); return;
          }
-@@ -26508,18 +27443,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -26508,18 +27498,18 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
            const before = AICHAT.history.length;
            AICHAT.history = AICHAT.history.filter(m => !(m && (
              ['breakdown','fix-action','fix-history','mix-move','mc-advance'].includes(m.kind) ||
@@ -2504,7 +2597,7 @@ index ffef046..833aafe 100644
          try {
            EL.conversation.sendContextualUpdate(
              buildMixCheckContextBlock() +
-@@ -27107,6 +28042,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27107,6 +28097,30 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      refAvg=null;refAvgLastPlayhead=null;stemLiveSpectrumCache.clear();stemPlaybackSpectrumBuild();
      stemRenderRows();
    }
@@ -2535,7 +2628,7 @@ index ffef046..833aafe 100644
    function stemApplySelection(keys){
      const rows=(stemSession||[]).filter(s=>s.status==='ok'),valid=new Set(rows.map(s=>s.key));
      if(!Array.isArray(keys)||keys.some(key=>!valid.has(key)))return false;
-@@ -27119,8 +28078,19 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27119,8 +28133,19 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      stemSpectrumBuildAuditionGroup();
      stemReviewEmit('selected');return true;
    }
@@ -2556,7 +2649,7 @@ index ffef046..833aafe 100644
      select(key){
        if(key!==null&&!(stemSession||[]).some(s=>s.key===key&&s.status==='ok'))return false;
        const next=key===null?[]:(stemAuditionKeys.includes(key)?stemAuditionKeys.filter(k=>k!==key):[...stemAuditionKeys,key]);
-@@ -27263,7 +28233,10 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27263,7 +28288,10 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      const suffix=segments.findLast(segment=>segment.trim());
      const tokens=suffix?.match(/[\p{L}\p{N}\p{M}]+/gu)||[];
      const match=tokens.findLast(token=>Object.hasOwn(labels,token));
@@ -2568,7 +2661,16 @@ index ffef046..833aafe 100644
      return {role:label.toLowerCase(),label};
    }
    function stemValidFile(file){return /\.wav$/i.test(file.name);}
-@@ -27447,9 +28420,12 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27436,7 +28464,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+     for(const stem of ok)for(let c=0;c<channels;c++){const src=stem.buffer.getChannelData(c),dst=mix.getChannelData(c);for(let i=0;i<src.length;i++)dst[i]+=src[i];}
+     if(refPlaying)window.refStopAudio();refStartOffset=0;
+     refAuditionBuffers=stemSelectedBuffers();
+-    const meta=stemMetaForMix(ok,ref);stemLeaveOutSpectra.clear();await refApplyLoadedBuffer(mix,meta);refAuditionBuffers=stemSelectedBuffers();stemRowsDraw();stemReviewRender();stemAggregateSpectrumWork=stemSpectrumBuildMix(mix,stemSession);if(stemSelectedKey)stemSpectrumBuildWithout(stemSelectedKey);stemSpectrumBuildAuditionGroup();stemPlaybackSpectrumBuild();stemReviewSchedule();
++    const meta=stemMetaForMix(ok,ref);const hint=mcTempoConsensus(ok.map(s=>s.sourceTempo));if(hint!==null)_mcTempoSourceHint.set(mix,hint);stemLeaveOutSpectra.clear();await refApplyLoadedBuffer(mix,meta);refAuditionBuffers=stemSelectedBuffers();stemRowsDraw();stemReviewRender();stemAggregateSpectrumWork=stemSpectrumBuildMix(mix,stemSession);if(stemSelectedKey)stemSpectrumBuildWithout(stemSelectedKey);stemSpectrumBuildAuditionGroup();stemPlaybackSpectrumBuild();stemReviewSchedule();
+   }
+   async function stemAddFiles(files){
+     const accepted=Array.from(files||[]),bad=accepted.filter(f=>!stemValidFile(f)),valid=accepted.filter(stemValidFile);
+@@ -27447,9 +28475,12 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
      for(const file of valid){
        const key=stemFileKey(file);
        if(stemSession.some(stem=>stem.key===key))continue;
@@ -2584,7 +2686,23 @@ index ffef046..833aafe 100644
        usedLabels.add(label);
        const stem={key,fileName:file.name,role,label,status:'pending',message:'',buffer:null,peaks:null,bits:null,nativeSampleRate:null,nativeChannels:null,fileSize:file.size,lastModified:file.lastModified||0};stemSession.push(stem);fresh.push({file,stem});
      }
-@@ -27559,6 +28535,62 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+@@ -27464,7 +28495,7 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+         stemDecodeProgress='Decoding '+(stemSession.indexOf(stem)+1)+' of '+stemSession.length+'…';stemRenderRows();
+         try{
+           if(!refCtx)refCtx=new(window.AudioContext||window.webkitAudioContext)();
+-          const ab=await file.arrayBuffer();stem.bits=mcReadBitDepth(ab);const wavFormat=stemWavFormat(ab);
++          const ab=await file.arrayBuffer();stem.bits=mcReadBitDepth(ab);stem.sourceTempo=mcReadWavTempo(ab);const wavFormat=stemWavFormat(ab);
+           // Queue completion belongs to these exact source bytes, not a filename/size collision.
+           try{const digest=await crypto.subtle.digest('SHA-256',ab);stem.sourceHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
+           catch(_){stem.sourceHash='session-'+Date.now()+'-'+Math.random();} // decoding still works without Web Crypto; do not restore uncertain progress
+@@ -27554,11 +28585,68 @@ Explain only. Treat the supplied fix and context as evidence. Do not search, cal
+     {const _d=file.name.lastIndexOf('.');refSetEl('refFileName',_d>0?file.name.slice(0,_d):file.name);}
+     refSetEl('refFileMeta','Loading…');
+     if(!refCtx)refCtx=new(window.AudioContext||window.webkitAudioContext)();
+-    const ab=await file.arrayBuffer(),bits=mcReadBitDepth(ab); // read header before decodeAudioData detaches ab
++    const ab=await file.arrayBuffer(),bits=mcReadBitDepth(ab),hint=mcReadWavTempo(ab); // read header before decodeAudioData detaches ab
+     const buf=await refCtx.decodeAudioData(ab);
++    if(hint!==null)_mcTempoSourceHint.set(buf,hint);
      await refApplyLoadedBuffer(buf,{name:file.name,size:file.size,lastModified:file.lastModified,bits});
    };
  
@@ -3732,3 +3850,22 @@ index 0000000..9a7b6f2
 +  f.chainEditing['808']=f.chain[0];
 +  assert.equal((await f.run({bus:'808',position:2})).ok,false);assert.equal(f.chainEditing['808'],f.chain[0]);assert.equal(f.clicks(),0);
 +});
+diff --git a/tests/tempo-evidence.test.mjs b/tests/tempo-evidence.test.mjs
+new file mode 100644
+index 0000000..6a40299
+--- /dev/null
++++ b/tests/tempo-evidence.test.mjs
+@@ -0,0 +1,13 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++import vm from 'node:vm';
++const html=readFileSync(new URL('../standalone/assets/index.html',import.meta.url),'utf8');
++const code=html.slice(html.indexOf('  function mcReadWavTempo('),html.indexOf('  async function mcDetectTempo('));
++const {mcReadWavTempo,mcTempoConsensus,mcReconcileTempo}=vm.runInNewContext(code+'\n({mcReadWavTempo,mcTempoConsensus,mcReconcileTempo})',{TextDecoder});
++function chunk(id,body){const h=Buffer.alloc(8);h.write(id);h.writeUInt32LE(body.length,4);return Buffer.concat([h,body,Buffer.alloc(body.length%2)]);}
++function wave(labels){const list=chunk('LIST',Buffer.concat([Buffer.from('adtl'),...labels.map(s=>chunk('labl',Buffer.concat([Buffer.alloc(4),Buffer.from(s+'\0')])))]));const b=chunk('RIFF',Buffer.concat([Buffer.from('WAVE'),list]));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}
++test('reads constant exporting DAW tempo metadata, including repeated precise markers',()=>{assert.equal(mcReadWavTempo(wave(['Tempo: 78.0','Tempo: 78.0001'])),78);});
++test('refuses variable maps, missing metadata and disagreeing stems',()=>{assert.equal(mcReadWavTempo(wave(['Tempo: 78','Tempo: 94'])),null);assert.equal(mcReadWavTempo(wave(['not a tempo'])),null);assert.equal(mcTempoConsensus([78,null]),null);assert.equal(mcTempoConsensus([78,79]),null);});
++test('preserves source tempo and valid half/double grid while exposing conflicting beat estimates',()=>{assert.equal(mcReconcileTempo(78,156,null).bpm,156);assert.equal(mcReconcileTempo(78,99,null).bpm,78);assert.match(mcReconcileTempo(78,99,null).note,/disagreed/);assert.equal(mcReconcileTempo(78,null,null).bpm,78);});
++test('unanchored conflicting estimates stay provisional and do not become verified facts',()=>{const r=mcReconcileTempo(null,99,142);assert.equal(r.kind,'warn');assert.equal(r.bpm,142);assert.match(r.note,/disagree/);assert.match(r.label,/approx/);assert.equal(mcReconcileTempo(null,71,142).kind,'ok');});
