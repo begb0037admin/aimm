@@ -59,6 +59,11 @@ enum PresetScanner {
         switch vendorKey(vendor) {
         case "ikmultimedia":
             return k.hasSuffix("v6") ? String(k.dropLast(2)) : k
+        case "waves":
+            let aliases = ["rvox":"renaissancevox", "rcomp":"rcomp", "renaissancecompressor":"rcomp",
+                           "rverb":"rverb", "renaissancereverb":"rverb", "rdeesser":"rdeesser",
+                           "renaissancedeesser":"rdeesser", "rbass":"renaissancebass"]
+            return aliases[k] ?? k
         case "ssl":
             let aliases = ["ssl360linkchannelstrip":"ssl360link", "ssldeessentialsdeess":"ssldeess",
                            "sslsbuscomp":"sslautobus", "sslsdynamics":"sslautodyn", "sslseq":"sslautoeq"]
@@ -70,7 +75,10 @@ enum PresetScanner {
                      audio: URL = URL(fileURLWithPath:"/Library/Audio/Presets"),
                      izotope: URL = URL(fileURLWithPath:"/Library/Application Support/iZotope"),
                      ik: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/IK Multimedia"),
-                     ssl: URL = URL(fileURLWithPath:"/Library/Application Support/Solid State Logic/PlugIns/Presets")) -> PresetIndex {
+                     ssl: URL = URL(fileURLWithPath:"/Library/Application Support/Solid State Logic/PlugIns/Presets"),
+                     waves: URL = URL(fileURLWithPath:"/Applications/Waves/Data/Presets"),
+                     fabfilter: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/FabFilter/Presets"),
+                     userAudio: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Audio/Presets")) -> PresetIndex {
         let fm = FileManager.default
         let keys: Set<URLResourceKey> = [.isDirectoryKey,.isRegularFileKey,.isSymbolicLinkKey]
         let excluded: Set<String> = ["user","user presets","custom","custom presets","trash","backup","backups","nks"]
@@ -153,6 +161,27 @@ enum PresetScanner {
                 visit(ssl.appendingPathComponent(folder), vendor:"SSL", plugin:name, formats:["xml":"SSL preset"], source:"installed vendor preset folder")
             }
             if rows.values.contains(where: { $0.publisher == "SSL" }) { providers.insert("SSL") }
+        }
+        // Native vendor presets in these fixed, format-specific directories.
+        if dir(waves) {
+            for d in children(waves) where dir(d) && !excluded.contains(d.lastPathComponent.lowercased()) {
+                visit(d,vendor:"Waves",plugin:d.lastPathComponent,formats:["xps":"Waves preset"],source:"installed vendor preset folder")
+            }
+            if rows.values.contains(where: { $0.publisher == "Waves" }) { providers.insert("Waves") }
+        }
+        if dir(fabfilter) {
+            for d in children(fabfilter) where dir(d) && !excluded.contains(d.lastPathComponent.lowercased()) {
+                visit(d,vendor:"FabFilter",plugin:d.lastPathComponent,formats:["ffp":"FabFilter preset"],source:"installed vendor preset folder")
+            }
+            if rows.values.contains(where: { $0.publisher == "FabFilter" }) { providers.insert("FabFilter") }
+        }
+        for vendor in ["Plugin Alliance","Sonnox","Softube","Universal Audio","FabFilter","SSL","IK Multimedia"] {
+            let root = userAudio.appendingPathComponent(vendor)
+            guard dir(userAudio),dir(root) else { continue }
+            for d in children(root) where dir(d) && !excluded.contains(d.lastPathComponent.lowercased()) {
+                visit(d,vendor:vendor,plugin:d.lastPathComponent,formats:["aupreset":"AU preset","vstpreset":"VST3 preset","papreset":"Plugin Alliance preset"],source:"installed user preset folder")
+            }
+            if rows.values.contains(where: { $0.publisher == vendor }) { providers.insert(vendor) }
         }
         return PresetIndex(rows:rows.values.sorted { [$0.publisher,$0.plugin,$0.category,$0.name].joined(separator:"\0").lowercased() < [$1.publisher,$1.plugin,$1.category,$1.name].joined(separator:"\0").lowercased() },
                            providers:providers.sorted(),truncated:truncated)
