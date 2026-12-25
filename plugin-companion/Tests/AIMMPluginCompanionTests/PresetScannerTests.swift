@@ -19,11 +19,37 @@ struct PresetScannerTests {
         try file(iz.appendingPathComponent("Ozone 12 Exciter/Presets/Exciter Presets/Subtle Tape.xml"))
         try file(iz.appendingPathComponent("Ozone 12 Exciter/Presets/Custom/Private.xml"))
         try FileManager.default.createSymbolicLink(at:st.appendingPathComponent("Decapitator/01 Bass/Linked.toy"),withDestinationURL:st.appendingPathComponent("Decapitator/01 Bass/DarkFat.toy"))
-        let index=PresetScanner.scan(soundtoys:st,audio:audio,izotope:iz)
+        let index=PresetScanner.scan(soundtoys:st,audio:audio,izotope:iz,ik:root.appendingPathComponent("IK"),ssl:root.appendingPathComponent("SSL"))
         #expect(index.rows.count == 4)
         #expect(index.query(plugin:"Decapitator",publisher:"Soundtoys",query:"dark fat").rows.first?.name == "DarkFat")
         #expect(index.query(plugin:"Oxford EQ",publisher:"Sonnox",query:"").rows.first?.formats.count == 2)
         #expect(index.query(plugin:"Ozone 12 Exciter",publisher:"iZotope",query:"").rows.count == 1)
         #expect(!index.query(plugin:"",publisher:"",query:"").ok)
+    }
+    @Test func ikAndSSLModuleNamesAndAliases() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        func file(_ rel:String) throws {
+            let p = root.appendingPathComponent(rel)
+            try FileManager.default.createDirectory(at:p.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try Data([255,254]).write(to:p)
+        }
+        try file("IK/T-RackS 6/Presets/Module/Black 76/Drums.tr6m")
+        try file("IK/T-RackS 6/Presets/Module/Black 76/Custom/Private.tr6m")
+        try file("IK/T-RackS 6/Presets/Module/Black 76/ignore.wav")
+        try file("IK/T-RackS 6/Presets/Global/Mixing/Mix Buss.tr6p")
+        try file("IK/T-RackS 6/Presets/References/Ignore.tr6m")
+        try file("SSL/BusCompressor2/Producer Presets/Glue.xml")
+        try file("SSL/DeEss/Vocal.xml")
+        try file("SSL/autoBUS/Smooth.xml")
+        try file("SSL/NotAPlugin/Ignore.xml")
+        let x = PresetScanner.scan(soundtoys:root.appendingPathComponent("Soundtoys"),audio:root.appendingPathComponent("Audio"),izotope:root.appendingPathComponent("iZotope"),ik:root.appendingPathComponent("IK"),ssl:root.appendingPathComponent("SSL"))
+        #expect(x.rows.count == 5)
+        #expect(x.query(plugin:"Black 76 v6",publisher:"IK Multimedia",query:"drums").rows.count == 1)
+        #expect(x.query(plugin:"Black 76",publisher:"SSL",query:"").rows.isEmpty)
+        #expect(x.query(plugin:"T-RackS 6",publisher:"IK Multimedia",query:"").rows.count == 1)
+        #expect(x.query(plugin:"SSL Native Bus Compressor 2",publisher:"Solid State Logic",query:"glue").rows.count == 1)
+        #expect(x.query(plugin:"SSL DeEssentials DeEss",publisher:"SSL",query:"").rows.count == 1)
+        #expect(x.query(plugin:"SSL S-BusComp",publisher:"SSL",query:"").rows.count == 1)
     }
 }
