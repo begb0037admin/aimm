@@ -33,9 +33,9 @@ struct PresetIndex {
     let truncated: Bool
 
     func query(plugin: String, publisher: String, query: String, limit: Int = 1000) -> PresetSearchResult {
-        let p = PresetScanner.norm(plugin), v = PresetScanner.norm(publisher), q = PresetScanner.norm(query)
+        let p = PresetScanner.norm(plugin), v = PresetScanner.vendorKey(publisher), q = PresetScanner.norm(query)
         let valid = !p.isEmpty && plugin.count <= 120 && publisher.count <= 120 && query.count <= 180
-        let matching = valid ? rows.filter { PresetScanner.norm($0.plugin) == p && (v.isEmpty || PresetScanner.norm($0.publisher) == v) } : []
+        let matching = valid ? rows.filter { PresetScanner.pluginKey($0.plugin, vendor: $0.publisher) == PresetScanner.pluginKey(plugin, vendor: $0.publisher) && (v.isEmpty || PresetScanner.vendorKey($0.publisher) == v) } : []
         let ambiguous = Set(matching.map(\.publisher)).count > 1
         let filtered = ambiguous ? [] : matching.filter { q.isEmpty || PresetScanner.norm($0.name + " " + $0.category).contains(q) }
         let n = max(1,min(limit,1000))
@@ -50,9 +50,27 @@ enum PresetScanner {
         s.decomposedStringWithCompatibilityMapping.folding(options: [.diacriticInsensitive,.caseInsensitive], locale: Locale(identifier:"en_US_POSIX")).lowercased()
             .unicodeScalars.filter { ($0.value >= 48 && $0.value <= 57) || ($0.value >= 97 && $0.value <= 122) }.map(String.init).joined()
     }
+    static func vendorKey(_ vendor: String) -> String {
+        let k = norm(vendor)
+        return k == "solidstatelogic" ? "ssl" : k
+    }
+    static func pluginKey(_ plugin: String, vendor: String) -> String {
+        let k = norm(plugin)
+        switch vendorKey(vendor) {
+        case "ikmultimedia":
+            return k.hasSuffix("v6") ? String(k.dropLast(2)) : k
+        case "ssl":
+            let aliases = ["ssl360linkchannelstrip":"ssl360link", "ssldeessentialsdeess":"ssldeess",
+                           "sslsbuscomp":"sslautobus", "sslsdynamics":"sslautodyn", "sslseq":"sslautoeq"]
+            return aliases[k] ?? k
+        default: return k
+        }
+    }
     static func scan(soundtoys: URL = URL(fileURLWithPath:"/Users/Shared/Soundtoys/Soundtoys 5"),
                      audio: URL = URL(fileURLWithPath:"/Library/Audio/Presets"),
-                     izotope: URL = URL(fileURLWithPath:"/Library/Application Support/iZotope")) -> PresetIndex {
+                     izotope: URL = URL(fileURLWithPath:"/Library/Application Support/iZotope"),
+                     ik: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/IK Multimedia"),
+                     ssl: URL = URL(fileURLWithPath:"/Library/Application Support/Solid State Logic/PlugIns/Presets")) -> PresetIndex {
         let fm = FileManager.default
         let keys: Set<URLResourceKey> = [.isDirectoryKey,.isRegularFileKey,.isSymbolicLinkKey]
         let excluded: Set<String> = ["user","user presets","custom","custom presets","trash","backup","backups","nks"]
@@ -107,6 +125,34 @@ enum PresetScanner {
             for d in children(izotope) where dir(d) {
                 visit(d.appendingPathComponent("Presets"),vendor:"iZotope",plugin:d.lastPathComponent,formats:["xml":"iZotope preset"],source:"installed vendor preset folder")
             }
+        }
+        // Vendor preset roots only; do not index installers, models, MIDI, references, samples or controller maps.
+        if dir(ik) {
+            let tr = ik.appendingPathComponent("T-RackS 6/Presets")
+            let modules = tr.appendingPathComponent("Module")
+            for d in children(modules) where dir(d) && !excluded.contains(d.lastPathComponent.lowercased()) {
+                visit(d, vendor:"IK Multimedia", plugin:d.lastPathComponent, formats:["tr6m":"T-RackS 6 module preset"], source:"installed vendor preset folder")
+            }
+            visit(tr.appendingPathComponent("Global"), vendor:"IK Multimedia", plugin:"T-RackS 6", formats:["tr6p":"T-RackS 6 chain preset"], source:"installed vendor preset folder")
+            visit(ik.appendingPathComponent("AmpliTube 5/Presets"), vendor:"IK Multimedia", plugin:"AmpliTube 5", formats:["at5p":"AmpliTube 5 preset"], source:"installed vendor preset folder")
+            visit(ik.appendingPathComponent("MODO BASS 2/Presets"), vendor:"IK Multimedia", plugin:"MODO BASS 2", formats:["mb2":"MODO BASS 2 preset"], source:"installed vendor preset folder")
+            visit(ik.appendingPathComponent("MODO DRUM/PresetsGlobal"), vendor:"IK Multimedia", plugin:"MODO DRUM", formats:["mdrp":"MODO DRUM kit preset"], source:"installed vendor preset folder")
+            if rows.values.contains(where: { $0.publisher == "IK Multimedia" }) { providers.insert("IK Multimedia") }
+        }
+        if dir(ssl) {
+            let names = ["Blitzer":"SSL Blitzer", "BusCompressor2":"SSL Native Bus Compressor 2",
+                         "ChannelStrip2":"SSL Native Channel Strip 2", "DeEss":"SSL DeEss",
+                         "Digicrush":"SSL Digicrush", "G3MultiBusComp":"SSL G3 MultiBusComp",
+                         "GateVerb":"SSL GateVerb", "Meter":"SSL Meter", "MeterPro":"SSL Meter Pro",
+                         "Module8":"SSL Module8", "PlateVerb":"SSL PlateVerb",
+                         "SSL360Link":"SSL 360 Link", "SSL360LinkBusCompressor":"SSL 360 Link Bus Compressor",
+                         "SSL4KB":"SSL 4K B", "SSL4KE":"SSL 4K E", "SSL4KG":"SSL 4K G",
+                         "SpringVerb":"SSL SpringVerb", "SubGen":"SSL SubGen", "XGate":"SSL X-Gate",
+                         "XLimit":"SSL X-Limit", "autoBUS":"SSL autoBUS", "autoDYN":"SSL autoDYN", "autoEQ":"SSL autoEQ"]
+            for (folder, name) in names.sorted(by: { $0.key < $1.key }) {
+                visit(ssl.appendingPathComponent(folder), vendor:"SSL", plugin:name, formats:["xml":"SSL preset"], source:"installed vendor preset folder")
+            }
+            if rows.values.contains(where: { $0.publisher == "SSL" }) { providers.insert("SSL") }
         }
         return PresetIndex(rows:rows.values.sorted { [$0.publisher,$0.plugin,$0.category,$0.name].joined(separator:"\0").lowercased() < [$1.publisher,$1.plugin,$1.category,$1.name].joined(separator:"\0").lowercased() },
                            providers:providers.sorted(),truncated:truncated)
