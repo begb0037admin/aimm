@@ -10,7 +10,11 @@ Mix Check is the visual template for the other tabs. Keep its established page s
 
 ## No boxes around small elements (Kevin, 21 November 2026)
 
-Boxed chips and tiles are no longer part of the AIMM design. Do not draw a box, filled tile, border or pill behind: count numbers, dropdown/expand arrows, section-heading icons, or similar small markers. Show the number or the plain glyph directly on the background. Colour (palette colours, the heading fill, the teal selected row) carries the meaning, not an enclosing box. Full-size controls (buttons, cards, selected rows, headings) keep their shapes. Starred items use a plain purple star without a glow or box. Applies to every tab; check new UI against it before it ships.
+Boxed chips and tiles are no longer part of the AIMM design. Do not draw a box, filled tile, border or pill behind: count numbers, picker/disclosure glyphs, section-heading icons, or similar small markers. Show the number or the plain glyph directly on the background. Colour (palette colours, the heading fill, the teal selected row) carries the meaning, not an enclosing box. Full-size controls (buttons, cards, selected rows, headings) keep their shapes. Starred items use a plain purple star without a glow or box. Applies to every tab; check new UI against it before it ships.
+
+## Picker controls (Kevin, 25 December 2026)
+
+Use a plain **+** for closed pickers and disclosures, and **−** while open. No chevrons or arrows on pickers, including native category/vendor selects, tile pickers and input-source menus. Preserve native keyboard and accessibility behavior; navigation and playback icons are separate. Give controls room to breathe: use a full-width search row, equally sized filter choices, generous gaps and padding, and stack when the width cannot support the labels. Verify both closed and open states at desktop and narrow widths.
 
 ## Typography
 
@@ -46,4 +50,4 @@ Before moving a tab into the shared design, compare it with Mix Check and confir
 3. Insets and gaps preserve the same breathing room.
 4. Existing controls remain legible on hover and selected states.
 5. The page shell, working feature behavior, and deployment configuration remain intact.
-6. No boxes behind counts, arrows, icons or markers; numbers and glyphs sit directly on the background.
+6. No boxes behind counts, picker glyphs, icons or markers; numbers and glyphs sit directly on the background.

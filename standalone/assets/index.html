@@ -65,8 +65,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 .cs-icon img{width:18px;height:18px;display:block;filter:brightness(0) invert(1);opacity:.92}
 .cs-label{flex:1;text-align:left;font-weight:500}
 
-.cs-caret{width:10px;height:7px;color:#9ca3af;flex-shrink:0;}
-.cs.open .cs-caret{transform:rotate(180deg)}
+.cs-caret{width:16px;height:16px;color:#9ca3af;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cs.open .cs-fold-v{opacity:0}
 .cs-pop{position:absolute;top:calc(100% + 6px);right:0;background:#0b1220;border:1px solid #374151;border-radius:10px;padding:8px;display:none;z-index:120;min-width:320px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .cs.open .cs-pop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .cs-tile{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#e5e7eb;cursor:pointer;font-size:calc(var(--inv-text-scale, 1) * 11px);font-weight:500;font-family:inherit;text-align:center}
@@ -2522,7 +2522,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #settings #settingsSafety .rt-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #settings #settingsSafety .rt-tool-card{min-width:0;padding:14px;border:1px solid #30353a;border-radius:9px;background:#1b1d20}
 #settings #settingsSafety .rt-tool-card .label{margin-bottom:9px;color:#aab2bd;font-size:calc(var(--inv-text-scale, 1) * 10px);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-#settings #settingsSafety .rt-tool-card select{appearance:none;min-height:48px;padding:10px 48px 10px 14px;border:1px solid #34383d;border-radius:7px;background-color:#101214;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23aeb8c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:11px 7px;color:#e8ebed}
+#settings #settingsSafety .rt-tool-card select{appearance:none;min-height:48px;padding:10px 48px 10px 14px;border:1px solid #34383d;border-radius:7px;background-color:#101214;color:#e8ebed}
 #settings #settingsSafety .rt-tool-card .sub{margin-top:9px;color:#87919b;font-size:calc(var(--inv-text-scale, 1) * 11px);line-height:1.5}
 #settings #settingsSafety .rt-tool-card label.tog{gap:14px;min-height:48px;font-size:calc(var(--inv-text-scale, 1) * 13px);line-height:1.45}
 #settings #settingsSafety #autoPause,#settings #aimm-account-preview .account-tools-toggle input{appearance:none;display:grid;place-items:center;flex:none;width:24px;min-width:24px;height:24px;min-height:24px;margin:0;padding:0;border:1.5px solid #69737e;border-radius:7px;background:#101214;cursor:pointer}
@@ -3486,7 +3486,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
          analyser reading is available. data-speaking="1" -> aurora (PTT
          recording), "0" -> chrome shimmer (PTT idle). -->
     <div class="hope-wave" id="hopeWave" aria-hidden="true" data-speaking="0"></div>
-    <button id="railToggle" title="Collapse Hope chat">⇥</button>
+    <button id="railToggle" title="Collapse Hope chat" aria-label="Collapse Hope chat">−</button>
   </div>
   <div class="rail-body" id="hopeRailBody"></div>
   <div id="buildStamp"></div>
@@ -3513,7 +3513,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
       <option value="lofi">Lo-Fi</option>
     </select>
     <div class="cs cs-genre" id="csGenre" data-target="genreSelect" data-set="genre" title="Genre">
-      <button class="cs-btn" type="button"><span class="cs-icon"></span><span class="cs-label">Genre</span><svg class="cs-caret ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg></button>
+      <button class="cs-btn" type="button" aria-haspopup="true" aria-expanded="false"><span class="cs-icon"></span><span class="cs-label">Genre</span><svg class="cs-caret ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><line class="cs-fold-v" x1="12" y1="5" x2="12" y2="19"/></svg></button>
       <div class="cs-pop"></div>
     </div>
     <select class="platform-select" id="platformSelect" style="display:none">
@@ -3525,7 +3525,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
       <option value="tidal">Tidal -14</option>
     </select>
     <div class="cs cs-platform" id="csPlatform" data-target="platformSelect" data-set="platform" title="Master target">
-      <button class="cs-btn" type="button"><span class="cs-icon"></span><span class="cs-label">Target</span><svg class="cs-caret ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg></button>
+      <button class="cs-btn" type="button" aria-haspopup="true" aria-expanded="false"><span class="cs-icon"></span><span class="cs-label">Target</span><svg class="cs-caret ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><line class="cs-fold-v" x1="12" y1="5" x2="12" y2="19"/></svg></button>
       <div class="cs-pop"></div>
     </div>
     <!-- Dormant workbench snapshot control retained for its existing handler. -->
@@ -3997,7 +3997,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
         <div class="mc-input" id="mcInput">
           <button type="button" class="mc-input-main primary" id="mcInputMain" onclick="document.getElementById('refFileInput').click()">
             <svg class="ic ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg>
-            <span id="mcInputLabel">Drop / browse WAVs</span> <span class="mc-input-caret" id="mcInputCaret" aria-haspopup="true" aria-expanded="false" title="More input sources" style="opacity:.65;margin-left:1px">&#9662;</span>
+            <span id="mcInputLabel">Drop / browse WAVs</span> <span class="mc-input-caret" id="mcInputCaret" aria-haspopup="true" aria-expanded="false" title="More input sources" style="opacity:.65;margin-left:1px"></span>
           </button>
           <button type="button" class="mc-input-folder" id="mcInputFolder" title="Import all WAV stems in a song folder">Song folder&hellip;</button>
           <div class="mc-input-menu" id="mcInputMenu" hidden role="menu">
@@ -4007,7 +4007,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
             <button type="button" role="menuitem" data-mc-input="tab">Capture tab audio (Spotify reference)</button>
           </div>
         </div>
-        <div class="mc-cta-sub" id="mcCtaSub">&#9662;&nbsp;browse files (select several for stems) &middot; live input &middot; Spotify tab reference</div>
+        <div class="mc-cta-sub" id="mcCtaSub">+&nbsp;browse files (select several for stems) &middot; live input &middot; Spotify tab reference</div>
         <div class="ref-dz-loaded oz-legacy-hide" id="refDzLoaded" data-dormant="mixcheck-r5-transport">
           <div class="ref-transport tp-row">
             <span class="ref-dz-file-name tp-file" id="refFileName">—</span><span class="ref-dz-file-meta" id="refFileMeta">—</span>
@@ -5906,7 +5906,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-12-25.1';
+const AIMM_BUILD = '2026-12-25.2';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -23894,8 +23894,8 @@ function csInit(csId){
   const btn = cs.querySelector('.cs-btn');
   btn.addEventListener('click', e => {
     e.stopPropagation();
-    document.querySelectorAll('.cs.open').forEach(other => { if (other !== cs) other.classList.remove('open'); });
-    cs.classList.toggle('open');
+    document.querySelectorAll('.cs.open').forEach(other => { if (other !== cs) {other.classList.remove('open');other.querySelector('.cs-btn')?.setAttribute('aria-expanded','false');} });
+    btn.setAttribute('aria-expanded',String(cs.classList.toggle('open')));
   });
   // Tile click → set hidden select.value, dispatch change, re-render
   cs.querySelector('.cs-pop').addEventListener('click', e => {
@@ -23908,6 +23908,7 @@ function csInit(csId){
       select.dispatchEvent(new Event('change', {bubbles:true}));
     }
     cs.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
     csRender(csId);
   });
   // Keep the trigger label in sync if anything else (voice tools, loadState) changes the underlying select
@@ -23917,10 +23918,11 @@ function csInit(csId){
 // Single document-level click closes any open picker
 document.addEventListener('click', e => {
   document.querySelectorAll('.cs.open').forEach(cs => {
-    if (!cs.contains(e.target)) cs.classList.remove('open');
+    if (!cs.contains(e.target)) {cs.classList.remove('open');cs.querySelector('.cs-btn')?.setAttribute('aria-expanded','false');}
   });
 });
 
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.cs.open').forEach(cs=>{cs.classList.remove('open');const btn=cs.querySelector('.cs-btn');btn?.setAttribute('aria-expanded','false');btn?.focus();});}});
 csInit('csGenre');
 csInit('csPlatform');
 
@@ -29507,6 +29509,51 @@ code,pre,kbd,samp,.aichat-msg .body code,.aichat-msg .body pre,.journal-body pre
   .tabs.oz-tabstrip .tab{transition:none}
 }
 
+
+/* Site-wide picker convention: unboxed + closed / − open, native semantics.
+   CSS :open reflects the actual select popup rather than focus (keyboard,
+   touch, dismissal and programmatic selections keep their existing behavior). */
+:root{
+  --aimm-picker-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10M8 3v10' fill='none' stroke='%23aeb8c2' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --aimm-picker-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10' fill='none' stroke='%23aeb8c2' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+select:not([multiple]):not([size]),select[size="1"]:not([multiple]){
+  -webkit-appearance:none!important;appearance:none!important;
+  padding-inline-end:40px!important;
+  background-image:var(--aimm-picker-plus)!important;
+  background-repeat:no-repeat!important;
+  background-position:right 14px center!important;
+  background-size:16px 16px!important;
+}
+@supports selector(select:open){
+  select:not([multiple]):not([size]):open,select[size="1"]:not([multiple]):open{
+    background-image:var(--aimm-picker-minus)!important;
+  }
+}
+#mcInputCaret::before{content:"+";display:inline-block;min-width:1em;text-align:center}
+#mcInputCaret[aria-expanded="true"]::before{content:"−"}
+/* ROOM TO BREATHE: search takes its own row; both filters have equal space.
+   Avoid truncating long vendor names or compressing the controls on narrow screens. */
+#pickerModal .modal{max-width:760px}
+#pickerModal .modal-header{padding:24px 24px 18px}
+#pickerModal .modal-filters,#mixbus .replacement-filters{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+#pickerModal .modal-filters{padding:0 24px 20px}
+#pickerModal .modal-filters input,#mixbus .replacement-filters input{
+  grid-column:1/-1;width:100%;min-width:0;height:48px;
+}
+#pickerModal .modal-filters select,#mixbus .replacement-filters select{
+  width:100%;min-width:0;max-width:100%;height:48px;padding-inline-start:16px;
+}
+#mixbus .replacement-list{margin-top:14px}
+@media(max-width:440px){
+  #pickerModal .modal-header{padding:20px 16px 16px}
+  #pickerModal .modal-filters{padding:0 16px 18px}
+  #pickerModal .modal-filters,#mixbus .replacement-filters{grid-template-columns:minmax(0,1fr);gap:12px}
+}
+/* Tile pickers use the same plain glyph and generous internal spacing. */
+.cs-btn{gap:12px;padding-inline:12px}
 
 /* Hope message actions */
 #hopeRail .aichat-actions-row{display:flex;align-items:center;gap:20px;margin:10px 0 0 11px}
