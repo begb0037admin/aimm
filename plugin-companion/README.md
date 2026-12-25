@@ -6,7 +6,7 @@ From this folder, run `swift build -c release --disable-sandbox` and `.build/rel
 
 ## API
 
-- `GET /status`, `GET /inventory`, `POST /scan`: connection status and live inventory. Status reports version `0.2.1` and `actions: true`. Every inventory row has a stable 16-character SHA-256-derived `id`.
+- `GET /status`, `GET /inventory`, `POST /scan`: connection status and live inventory. Status reports version `0.2.2` and `actions: true`. Every inventory row has a stable 16-character SHA-256-derived `id`.
 - `POST /action/reveal` with `{ "ids": [...] }`: show bundles in Finder.
 - `POST /action/unuse` with `{ "ids": [...] }`: move each bundle into an `Unused` folder in its format folder. Name collisions receive ` (2)`, ` (3)`, and so on.
 - `POST /action/restore` with `{ "moveIds": [...] }`: restore recorded moves if their original locations are empty.
@@ -18,7 +18,7 @@ Action requests accept JSON bodies up to 64 KB and batches of up to 500 IDs. Res
 
 ## Preset catalogue
 
-`GET /presets?plugin=...&publisher=...&q=...` returns local preset filenames and categories, never preset contents. Version 0.2.1 adds IK Multimedia T-RackS 6 module and global presets, AmpliTube 5 native presets, MODO BASS 2 and MODO DRUM kit presets, plus SSL XML presets from the fixed Solid State Logic vendor preset folder. Older AmpliTube 4-format presets, models, samples, MIDI patterns, reference files and controller maps are not indexed. SSL AU/VST3 display-name aliases and IK v6 bundle names resolve to the same canonical preset identities. No cloud worker or Hope agent change is required.
+`GET /presets?plugin=...&publisher=...&q=...` returns local preset filenames and categories, never preset contents. Version 0.2.1 adds IK Multimedia T-RackS 6 module and global presets, AmpliTube 5 native presets, MODO BASS 2 and MODO DRUM kit presets, plus SSL XML presets from the fixed Solid State Logic vendor preset folder. Older AmpliTube 4-format presets, models, samples, MIDI patterns, reference files and controller maps are not indexed. SSL AU/VST3 display-name aliases and IK v6 bundle names resolve to the same canonical preset identities. Version 0.2.2 also reads native Waves XPS files, FabFilter FFP files, and AU/VST3 preset files from fixed user vendor directories. Factory banks embedded in binary plugins are not fabricated. No audio, actual preset contents, or licence records are read.
 
 ## Safety and permissions
 
