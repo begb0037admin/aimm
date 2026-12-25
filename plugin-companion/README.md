@@ -6,7 +6,7 @@ From this folder, run `swift build -c release --disable-sandbox` and `.build/rel
 
 ## API
 
-- `GET /status`, `GET /inventory`, `POST /scan`: connection status and live inventory. Status reports version `0.2.0` and `actions: true`. Every inventory row has a stable 16-character SHA-256-derived `id`.
+- `GET /status`, `GET /inventory`, `POST /scan`: connection status and live inventory. Status reports version `0.2.1` and `actions: true`. Every inventory row has a stable 16-character SHA-256-derived `id`.
 - `POST /action/reveal` with `{ "ids": [...] }`: show bundles in Finder.
 - `POST /action/unuse` with `{ "ids": [...] }`: move each bundle into an `Unused` folder in its format folder. Name collisions receive ` (2)`, ` (3)`, and so on.
 - `POST /action/restore` with `{ "moveIds": [...] }`: restore recorded moves if their original locations are empty.
@@ -15,6 +15,10 @@ From this folder, run `swift build -c release --disable-sandbox` and `.build/rel
 - `GET /duplicates`: live duplicate groups only when bundles share a format and the same bundle file name (case and whitespace ignored) across different folders. Each physical bundle appears once even if it exposes several plug-in rows. The unique newest numeric dot-segment version is marked `keep`; equal, missing or nonnumeric versions set `needsReview` and mark no item to keep. `sideBySideVersions` lists clear dotted-version suffix variants from the same vendor and product family for information only; it never recommends an action. `alreadyUnused` lists existing Unused bundles.
 
 Action requests accept JSON bodies up to 64 KB and batches of up to 500 IDs. Responses contain a result for each ID and a fresh scan with counts. Concurrent write actions return HTTP 409. The move history is written atomically to `~/Library/Application Support/AIMM/plugin-companion-moves.json`.
+
+## Preset catalogue
+
+`GET /presets?plugin=...&publisher=...&q=...` returns local preset filenames and categories, never preset contents. Version 0.2.1 adds IK Multimedia T-RackS 6 module and global presets, AmpliTube 5 native presets, MODO BASS 2 and MODO DRUM kit presets, plus SSL XML presets from the fixed Solid State Logic vendor preset folder. Older AmpliTube 4-format presets, models, samples, MIDI patterns, reference files and controller maps are not indexed. SSL AU/VST3 display-name aliases and IK v6 bundle names resolve to the same canonical preset identities. No cloud worker or Hope agent change is required.
 
 ## Safety and permissions
 
