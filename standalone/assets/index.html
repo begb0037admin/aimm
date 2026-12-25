@@ -408,10 +408,14 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #mixbus .preset-picker h5{font:600 15px var(--aimm-font);margin:0 0 8px}
 #mixbus .preset-picker p{font:400 13px/1.45 var(--aimm-font);color:#a6adb5;margin:6px 0}
 #mixbus .preset-picker input{box-sizing:border-box;width:100%;padding:10px 12px;margin:8px 0;border:1px solid #34383d;border-radius:8px;background:#16181b;color:#fff;font:400 14px var(--aimm-font)}
-#mixbus .preset-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;max-height:230px;overflow:auto}
-#mixbus .preset-option{border:1px solid #3c4145;background:#202427;color:#e8ebed;text-align:left;border-radius:7px;padding:8px 10px;font:500 14px var(--aimm-font);cursor:pointer;overflow-wrap:anywhere}
+#mixbus .preset-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;max-height:300px;overflow:auto;padding:3px 3px 8px;margin:10px -3px 12px}
+#mixbus .preset-option{border:1px solid #3c4145;background:#202427;color:#e8ebed;text-align:left;border-radius:7px;padding:10px 12px;min-height:54px;font:500 14px var(--aimm-font);cursor:pointer;overflow-wrap:anywhere}
 #mixbus .preset-option small{display:block;color:#a6adb5;font:400 12px/1.4 var(--aimm-font);margin-top:3px}
-#mixbus .preset-option[aria-checked="true"]{border-color:#2dd4bf;background:#163c36}
+#mixbus .preset-option[aria-checked="true"]{border-color:#2dd4bf;background:#2dd4bf;color:#101214}
+#mixbus .preset-option[aria-checked="true"] small{color:#101214}
+#mixbus .preset-option:not([aria-checked="true"]):hover{border-color:#2dd4bf}
+#mixbus .preset-option:disabled,#mixbus .preset-clear:disabled{opacity:.45;cursor:default}
+#mixbus .preset-selected{font-weight:600;color:#e8ebed}
 #mixbus .preset-option:focus-visible{outline:2px solid #2dd4bf}
 #mixbus .preset-clear{background:transparent;color:#c8cdd1;border:1px solid #454b50;border-radius:6px;padding:6px 10px;cursor:pointer;font:400 13px var(--aimm-font)}
 #mixbus .preset-picker a{color:#78cec5;font-size:13px}
@@ -5906,7 +5910,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-12-25.2';
+const AIMM_BUILD = '2026-12-25.3';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -7214,7 +7218,6 @@ document.getElementById('copyModalSelect').onclick=()=>{const ta=document.getEle
 const chainSelected = Object.create(null);
 const chainEditing = Object.create(null);
 const chainReplacement = Object.create(null);
-const chainPresetDraft=Object.create(null);
 const chainPresetRows=Object.create(null);
 const CHAIN_FOLD_KEY = 'aimmMixBusFold_v1';
 const chainFold = (()=>{try{return JSON.parse(localStorage.getItem(CHAIN_FOLD_KEY))||{}}catch(_){return {}}})();
@@ -7299,12 +7302,21 @@ async function aimmPresetSearch(plugin,publisher,query=''){
   }catch(e){return {ok:false,reason:'Preset index not connected.',manual};}
 }
 function aimmPresetRef(row){return {id:row.id,name:row.name,category:row.category,publisher:row.publisher,plugin:row.plugin,formats:Array.isArray(row.formats)?row.formats.slice():[],source:row.source,verified:'installed_metadata'};}
+// A preset click is a committed MixBus choice, not a draft of the other edits.
+function commitChainPreset(busId,p,row){
+  if(chainEditing[busId]!==p||!STATE.chain[busId]?.includes(p)||chainReplacement[busId])return false;
+  if(row)p.preset=aimmPresetRef(row);else delete p.preset;
+  saveState().then(saved=>{if(!saved)toast('Preset selected for this session. Local save unavailable.');});
+  return true;
+}
 function renderChainPresetPicker(busId){
   const p=chainEditing[busId],panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`),picker=panel?.querySelector('.preset-picker');
   if(!p||!picker)return;
   const input=picker.querySelector('.preset-search'),results=picker.querySelector('.preset-results'),summary=picker.querySelector('.preset-summary'),selected=picker.querySelector('.preset-selected');
-  const preselected=()=>Object.hasOwn(chainPresetDraft,busId)?chainPresetDraft[busId]:p.preset;
-  const paintSelected=()=>{const item=preselected();selected.textContent=item?'Selected: '+item.name+' · '+item.category:'No preset selected';};
+  const preselected=()=>p.preset;
+  const paintSelected=()=>{const item=preselected();selected.textContent=item?'Selected: '+item.name+' · '+item.category:'No preset selected';picker.querySelector('.preset-clear').disabled=!item||!!chainReplacement[busId];};
+  // Repaint checked states in place so keyboard focus and scroll stay put.
+  const checkSelected=()=>{paintSelected();results.querySelectorAll('[data-preset-id]').forEach(button=>button.setAttribute('aria-checked',String(button.dataset.presetId===preselected()?.id)));};
   paintSelected();
   const paint=()=>{
     const current=chainPresetRows[busId];
@@ -7313,15 +7325,15 @@ function renderChainPresetPicker(busId){
     const norm=presetNorm(input.value),list=current.data.rows.filter(r=>!norm||presetNorm(r.name+' '+r.category).includes(norm));
     const indexed=current.data.total_for_plugin;
     summary.textContent=indexed?list.length+' matching preset'+(list.length===1?'':'s')+(list.length>120?' · refine to see more':''):(current.data.catalogue_count?'No readable preset files for this plugin in the local catalogue ('+current.data.catalogue_count.toLocaleString()+' indexed). Check its own factory preset menu.':'Preset catalogue is empty. Reconnect the Plugin Companion and try again.');
-    results.innerHTML=list.slice(0,120).map(r=>`<button type="button" class="preset-option" role="radio" data-preset-id="${escapeHtml(r.id)}" aria-checked="${preselected()?.id===r.id}">${escapeHtml(r.name)}<small>${escapeHtml(r.category)} · ${escapeHtml(r.formats.join(' / '))}</small></button>`).join('');
+    results.innerHTML=list.slice(0,120).map(r=>`<button type="button" class="preset-option" role="radio" data-preset-id="${escapeHtml(r.id)}" aria-checked="${preselected()?.id===r.id}" ${chainReplacement[busId]?'disabled':''}>${escapeHtml(r.name)}<small>${escapeHtml(r.category)} · ${escapeHtml(r.formats.join(' / '))}</small></button>`).join('');
     results.querySelectorAll('[data-preset-id]').forEach(button=>button.onclick=()=>{
       const item=chainPresetRows[busId]?.data.rows.find(r=>r.id===button.dataset.presetId);
-      if(!item||chainEditing[busId]!==p||chainReplacement[busId])return;
-      chainPresetDraft[busId]=aimmPresetRef(item);paintSelected();paint();panel.querySelector('.chain-edit-actions .save').disabled=false;
+      if(!item||!commitChainPreset(busId,p,item))return;
+      checkSelected();
     });
   };
   input.oninput=paint;
-  picker.querySelector('.preset-clear').onclick=()=>{chainPresetDraft[busId]=null;paintSelected();paint();panel.querySelector('.chain-edit-actions .save').disabled=false;};
+  picker.querySelector('.preset-clear').onclick=()=>{if(commitChainPreset(busId,p,null))checkSelected();};
   const cached=chainPresetRows[busId];if(cached?.plugin===p){paint();return;}
   summary.textContent='Searching installed preset names…';
   aimmPresetSearch(p.n,chainPublisher(p)).then(data=>{
@@ -7382,7 +7394,7 @@ function renderChainPanel(busId){
   const parts=chainParts(p.notes);
   const manual=presetManualFor(chainPublisher(p),p.n);
   const presetChip=!editing&&p.preset?`<div class="chain-preset-chip"><span>Preset</span><strong>${escapeHtml(p.preset.name)}</strong><span>· ${escapeHtml(p.preset.category)}</span></div>`:'';
-  const presetPicker=editing?`<section class="preset-picker" aria-label="Installed plugin presets"><h5>${escapeHtml(p.n)} presets</h5><p>Choose a verified installed preset as a starting point. Existing pinned settings are overrides; this does not change your DAW.</p><p class="preset-selected"></p><button type="button" class="preset-clear">Clear selected preset</button><input class="preset-search" type="search" aria-label="Search installed presets" placeholder="Search preset name or category…"><p class="preset-summary" role="status"></p><div class="preset-results" role="radiogroup" aria-label="Available presets"></div>${manual?`<p><a href="${escapeHtml(manual.url)}" target="_blank" rel="noopener noreferrer">Official plugin manual</a></p>`:''}</section>`:'';
+  const presetPicker=editing?`<section class="preset-picker" aria-label="Installed plugin presets"><h5>${escapeHtml(p.n)} presets</h5><p>Click a preset to select it immediately for this MixBus plugin and its export. Existing pinned settings are overrides; this does not change your DAW.</p><p class="preset-selected" aria-live="polite"></p><button type="button" class="preset-clear">Clear selected preset</button><input class="preset-search" type="search" aria-label="Search installed presets" placeholder="Search preset name or category…"><p class="preset-summary" role="status"></p><div class="preset-results" role="radiogroup" aria-label="Available presets"></div>${manual?`<p><a href="${escapeHtml(manual.url)}" target="_blank" rel="noopener noreferrer">Official plugin manual</a></p>`:''}</section>`:'';
   const head=`<div class="chain-panel-head"><span class="chain-panel-title">${escapeHtml(p.n)}</span><span class="chain-panel-sub">${escapeHtml(pubName)} · ${escapeHtml(pluginStageLabel(p))}</span>${editing?'':`<button type="button" class="chain-panel-edit" onclick="editChainNotes('${escapeJs(busId)}',${idx})">Edit</button>`}</div>`;
   const parameterParts=editing?parts:parts.filter(part=>!chainCoachingPart(part));
   const coachParts=editing?[]:parts.filter(chainCoachingPart);
@@ -7393,15 +7405,15 @@ function renderChainPanel(busId){
   const body=editing?(settings?`<div class="chain-settings">${settings}</div>`:''):(settings||coach?`<div class="chain-panel-body${coach?'':' no-coach-note'}"><div class="chain-settings">${settings}</div>${coach}</div>`:'');
   const restore=p.notesOrig!==undefined?`<button type="button" class="restore" onclick="restoreChainNotes('${escapeJs(busId)}',${idx})">Back to Hope's suggestion</button>`:'';
   const replacement=editing?`<div class="replacement-filters"><input type="text" class="replacement-search" placeholder="Search your library…" aria-label="Search replacement plugins" oninput="renderReplacementList('${escapeJs(busId)}')"><select class="replacement-stage" aria-label="Filter replacement plugins by stage" onchange="renderReplacementList('${escapeJs(busId)}')"><option value="">All stages</option>${STAGES.map(s=>`<option value="${escapeHtml(s.id)}"${s.id===p.s?' selected':''}>${escapeHtml(s.label)}</option>`).join('')}</select><select class="replacement-vendor" aria-label="Filter replacement plugins by vendor" onchange="renderReplacementList('${escapeJs(busId)}')"><option value="">All vendors</option>${pickerVendorOptions()}</select></div><div class="replacement-list" role="radiogroup" aria-label="Replacement plugins"></div>`:'';
-  const actions=editing?`<div class="chain-edit-actions"><button type="button" class="save" ${parts.length||chainReplacement[busId]||Object.hasOwn(chainPresetDraft,busId)?'':'disabled'} onclick="saveChainNotes('${escapeJs(busId)}',${idx})">Save</button><button type="button" class="cancel" onclick="cancelChainNotes('${escapeJs(busId)}')">Cancel</button>${restore}</div>`:'';
+  const actions=editing?`<div class="chain-edit-actions"><button type="button" class="save" ${parts.length||chainReplacement[busId]?'':'disabled'} onclick="saveChainNotes('${escapeJs(busId)}',${idx})">Save edits</button><button type="button" class="cancel" onclick="cancelChainNotes('${escapeJs(busId)}')" title="Close without saving other edits; preset choices are immediate">Cancel edits</button>${restore}</div>`:'';
   const meta=editing?'':restore||(!parts.length&&!p.preset?'<span class="chain-settings-empty">Waiting for Hope\'s suggestion</span>':'');
   return `<div class="chain-panel" data-bus="${escapeHtml(busId)}" onkeydown="chainPanelKeydown(event,'${escapeJs(busId)}',${idx})">${head}${presetChip}${body}${presetPicker}${replacement}${meta?`<div class="chain-panel-meta${parts.length?' has-settings':''}">${meta}</div>`:''}${actions}</div>`;
 }
 function chainPanelKeydown(e,busId,idx){if(e.key==='Escape'){e.preventDefault();cancelChainNotes(busId)}else if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();saveChainNotes(busId,idx)}}
 function moveChain(busId,idx,dir){const arr=STATE.chain[busId],j=idx+dir;if(j<0||j>=arr.length)return;[arr[idx],arr[j]]=[arr[j],arr[idx]];renderChain();saveState()}
 function removeChain(busId,idx){const arr=STATE.chain[busId],p=arr[idx];arr.splice(idx,1);if(chainSelected[busId]===p)chainSelected[busId]=arr[Math.min(idx,arr.length-1)];renderChain();saveState()}
-function editChainNotes(busId,idx){const p=STATE.chain[busId]?.[idx];if(!p)return;chainSelected[busId]=p;chainEditing[busId]=p;delete chainReplacement[busId];delete chainPresetDraft[busId];delete chainPresetRows[busId];renderChain();document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"] .preset-search`)?.focus()}
-function cancelChainNotes(busId){delete chainEditing[busId];delete chainReplacement[busId];delete chainPresetDraft[busId];delete chainPresetRows[busId];renderChain()}
+function editChainNotes(busId,idx){const p=STATE.chain[busId]?.[idx];if(!p)return;chainSelected[busId]=p;chainEditing[busId]=p;delete chainReplacement[busId];delete chainPresetRows[busId];renderChain();document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"] .preset-search`)?.focus()}
+function cancelChainNotes(busId){delete chainEditing[busId];delete chainReplacement[busId];delete chainPresetRows[busId];renderChain()}
 function renderReplacementList(busId){
   const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!panel)return;
   const q=panel.querySelector('.replacement-search').value.trim().toLowerCase(),stage=panel.querySelector('.replacement-stage').value,vendor=panel.querySelector('.replacement-vendor').value;
@@ -7410,16 +7422,15 @@ function renderReplacementList(busId){
 }
 function selectChainReplacement(busId,pluginIndex){
   const chosen=allPlugins()[pluginIndex],panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!chosen||!panel)return;
-  chainReplacement[busId]=chosen;panel.querySelectorAll('.replacement-option').forEach(button=>button.setAttribute('aria-checked',String(button.dataset.pluginIndex===String(pluginIndex))));
+  chainReplacement[busId]=chosen;const presetPicker=panel.querySelector('.preset-picker');if(presetPicker){presetPicker.querySelectorAll('.preset-option,.preset-clear').forEach(b=>b.disabled=true);presetPicker.querySelector('.preset-selected').textContent='Save the replacement before choosing its preset.';}panel.querySelectorAll('.replacement-option').forEach(button=>button.setAttribute('aria-checked',String(button.dataset.pluginIndex===String(pluginIndex))));
   panel.querySelector('.chain-edit-actions .save').disabled=false;
 }
 function saveChainNotes(busId,idx,text){
   const p=STATE.chain[busId]?.[idx];if(!p)return;
   const replacement=chainReplacement[busId];
-  if(replacement){p.n=replacement.n;p.p=replacement.p;p.s=replacement.s;if(replacement.pLabel)p.pLabel=replacement.pLabel;else delete p.pLabel;delete p.notes;delete p.notesOrig;delete p.preset;delete chainPresetDraft[busId];delete chainPresetRows[busId];delete chainReplacement[busId];delete chainEditing[busId];renderChain();saveState();return;}
-  if(!chainParts(p.notes).length&&!Object.hasOwn(chainPresetDraft,busId))return;
-  if(Object.hasOwn(chainPresetDraft,busId)){const choice=chainPresetDraft[busId];if(choice)p.preset=choice;else delete p.preset;}
-  delete chainPresetDraft[busId];delete chainPresetRows[busId];
+  if(replacement){p.n=replacement.n;p.p=replacement.p;p.s=replacement.s;if(replacement.pLabel)p.pLabel=replacement.pLabel;else delete p.pLabel;delete p.notes;delete p.notesOrig;delete p.preset;delete chainPresetRows[busId];delete chainReplacement[busId];delete chainEditing[busId];renderChain();saveState();return;}
+  if(!chainParts(p.notes).length){delete chainEditing[busId];delete chainPresetRows[busId];renderChain();return;}
+  delete chainPresetRows[busId];
   if(text===undefined){const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);text=[...panel.querySelectorAll('.chain-setting-input')].map(input=>input.dataset.plain==='1'?input.value:`${input.dataset.label}: ${input.value}`).join('\n')}
   const value=String(text||'').trim(),old=p.notes||'';
   if(value!==old){if(p.notesOrig===undefined)p.notesOrig=old;if(value)p.notes=value;else delete p.notes}
@@ -19164,7 +19175,7 @@ async function handleToolCall(name,args){
         if(!result.ok)return result;
         const row=result.rows.find(r=>r.id===args.preset_id);
         if(!row||STATE.chain[bus]?.[idx]!==p)return {ok:false,reason:'Preset not verified for this exact current slot.'};
-        p.preset=aimmPresetRef(row);chainSelected[bus]=p;delete chainEditing[bus];delete chainReplacement[bus];delete chainPresetDraft[bus];delete chainPresetRows[bus];renderChain();saveState();
+        p.preset=aimmPresetRef(row);chainSelected[bus]=p;delete chainEditing[bus];delete chainReplacement[bus];delete chainPresetRows[bus];renderChain();saveState();
         return await hopeStoredState(state=>state.chain?.[bus]?.[idx]?.preset?.id===row.id)?{ok:true,bus,position:idx+1,plugin:p.n,preset:p.preset,notes:'Virtual preset selected; existing pinned settings are overrides. No DAW or audio change.'}:{ok:false,reason:'Preset selection could not be verified.'};
       }
       case 'set_plugin_settings':{

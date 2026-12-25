@@ -40,12 +40,19 @@ with sync_playwright() as pw:
  panel.locator('.preset-search').fill('dark fat')
  assert panel.locator('.preset-option').count()==2
  panel.get_by_role('radio',name='DarkFat 01 Bass · Soundtoys preset',exact=True).click()
- assert panel.locator('.chain-edit-actions .save').is_enabled()
+ assert panel.get_by_role('radio',name='DarkFat 01 Bass · Soundtoys preset',exact=True).get_attribute('aria-checked')=='true'
+ assert p.evaluate("STATE.chain['808'][0].preset.name")=='DarkFat'
+ assert p.evaluate("mixBusExportPlan('logic').buses[2].plugins[0].preset.name")=='DarkFat'
+ p.wait_for_function("JSON.parse(localStorage.getItem('trapMasterState_v1')).chain['808'][0].preset.name==='DarkFat'")
+ assert not panel.locator('.chain-edit-actions .save').is_enabled()
  panel.locator('.chain-edit-actions .cancel').click()
- assert p.evaluate("STATE.chain['808'][0].preset||null") is None
+ assert p.evaluate("STATE.chain['808'][0].preset.name")=='DarkFat'
  panel.locator('.chain-panel-edit').click()
+ assert panel.get_by_role('radio',name='DarkFat 01 Bass · Soundtoys preset',exact=True).get_attribute('aria-checked')=='true'
+ panel.locator('.preset-clear').click()
+ assert p.evaluate("STATE.chain['808'][0].preset||null") is None
  panel.get_by_role('radio',name='DarkFat 01 Bass · Soundtoys preset',exact=True).click()
- panel.locator('.chain-edit-actions .save').click()
+ panel.locator('.chain-edit-actions .cancel').click()
  assert p.locator('#busGrid .chain-preset-chip').inner_text().strip()=='Preset\nDarkFat\n· 01 Bass'
  assert p.evaluate("STATE.chain['808'][0].preset.name")=='DarkFat'
  result=p.evaluate("""async()=>await handleToolCall('search_plugin_presets',{plugin:'Decapitator',publisher:'Soundtoys',query:'bass'})""")
@@ -75,5 +82,5 @@ with sync_playwright() as pw:
  panel.get_by_role('radio',name='DarkFat 01 Bass · Soundtoys preset',exact=True).click()
  p.screenshot(path=str(Path(tempfile.gettempdir())/'aimm-preset-picker.png'),full_page=True)
  assert not errors,errors
- print('PASS searchable installed presets, separate manual, Cancel, preset-only Save, validated voice tool, pin overrides, export, context and no browser errors')
+ print('PASS searchable installed presets, separate manual, immediate preset select, persistence, clear, export without Save, validated voice tool, pin overrides, export, context and no browser errors')
  b.close()
