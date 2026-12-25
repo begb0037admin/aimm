@@ -492,7 +492,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #pickerModal .plugin-option,#mixbus .replacement-option{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;height:44px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:#e8ebed;text-align:left;font:400 15px var(--aimm-font);cursor:pointer}
 #pickerModal .plugin-option .name,#mixbus .replacement-option .name{flex:1;min-width:0;color:inherit;overflow-wrap:anywhere}
 #pickerModal .plugin-option .option-meta,#mixbus .replacement-option .option-meta{flex:0 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;justify-content:flex-end;text-align:right}
-#pickerModal .plugin-option .stage{color:#68d3e6;font-size:13px;font-weight:600;white-space:nowrap}
+#pickerModal .plugin-option .stage{color:#9aa0a6;font-size:13px;font-weight:500;white-space:nowrap}
 #mixbus .replacement-option .stage{color:var(--mb-muted);font-size:13px;font-weight:500;white-space:nowrap}
 #pickerModal .plugin-option .publisher,#mixbus .replacement-option .publisher{color:#9aa0a6;font-size:14px}
 #pickerModal .plugin-option .separator,#mixbus .replacement-option .separator{color:#9aa0a6}
@@ -6010,6 +6010,7 @@ const STAGES = [
 
 // ========== BUILT-IN PLUGINS ==========
 const PLUGINS = [
+  {n:'Pro-Q 4',p:'other',pLabel:'FabFilter',s:'mixcheck-clean'},{n:'Pro-MB',p:'other',pLabel:'FabFilter',s:'char-comp'},
   {n:'Insight 2',p:'izotope',s:'metering'},{n:'Waves WLM Plus',p:'waves',s:'metering'},
   {n:'Paz Analyzer',p:'waves',s:'metering'},{n:'Tonal Balance Control',p:'izotope',s:'metering'},
   {n:'Audiolens',p:'izotope',s:'metering'},{n:'bx_tuner',p:'pa',s:'metering'},
@@ -7262,8 +7263,16 @@ function presetFolderName(publisher,plugin){
   const vendor=presetVendorKey(publisher);
   if(vendor==='ikmultimedia'){
     const moduleName=name.replace(/^T-RackS\s+(?!6$)/i,'').replace(/\s+v6$/i,'');
-    const map={'black76limitingamplifier':'Black 76','white2alevelingamplifier':'White 2A','vintagetubecompressorlimitermodel670':'VC-670','quadcomp':'Quad Compressor','quadlim':'Quad Limiter','eqp1avintagetubeprogramequalizer':'EQP-1A','optocompressor':'Opto Comp','linearphaseequalizer':'Linear Phase EQ','classiccompressor':'Classic Comp','classicequalizer':'Classic EQ','classicmultibandlimiter':'Classic Multi Band Limiter','csrplatereverb':'CSR Plate','csrhallreverb':'CSR Hall','csrroomreverb':'CSR Room','csrinversereverb':'CSR Inverse'};
+    const map={'black76limitingamplifier':'Black 76','white2alevelingamplifier':'White 2A','vintagetubecompressorlimitermodel670':'VC-670','quadcomp':'Quad Compressor','quadlim':'Quad Limiter','eqp1avintagetubeprogramequalizer':'EQP-1A','optocompressor':'Opto Comp','linearphaseequalizer':'Linear Phase EQ','classiccompressor':'Classic Comp','classicequalizer':'Classic EQ','classicmultibandlimiter':'Classic Multi Band Limiter','larssenmasteringeq':'Lurssen Mastering EQ','csrplatereverb':'CSR Plate','csrhallreverb':'CSR Hall','csrroomreverb':'CSR Room','csrinversereverb':'CSR Inverse'};
     return map[presetNorm(moduleName)]||moduleName;
+  }
+  if(vendor==='waves'){
+    const map={'rvox':'Renaissance Vox','rbass':'Renaissance Bass','rcomp':'RComp','renaissancecompressor':'RComp','rverb':'RVerb','renaissancereverb':'RVerb','rdeesser':'RDeesser','renaissancedeesser':'RDeesser'};
+    return map[presetNorm(name)]||name;
+  }
+  if(vendor==='pluginalliance'){
+    const map={'blackboxhg2ms':'Black Box Analog Design HG-2MS','blackboxanalogdesignhg2ms':'Black Box Analog Design HG-2MS'};
+    return map[presetNorm(name)]||name;
   }
   if(vendor==='ssl'){
     const map={'ssl360linkchannelstrip':'SSL 360 Link','ssldeessentialsdeess':'SSL DeEss','sslsbuscomp':'SSL autoBUS','sslsdynamics':'SSL autoDYN','sslseq':'SSL autoEQ'};
@@ -7302,7 +7311,8 @@ function renderChainPresetPicker(busId){
     if(!current||current.plugin!==p)return;
     if(current.data.ok!==true){summary.textContent=current.data.reason||'Preset index not connected.';results.textContent='';return;}
     const norm=presetNorm(input.value),list=current.data.rows.filter(r=>!norm||presetNorm(r.name+' '+r.category).includes(norm));
-    summary.textContent=current.data.total_for_plugin?list.length+' matching preset'+(list.length===1?'':'s')+(list.length>120?' · refine to see more':''):'No indexed presets for this exact plugin yet. Factory presets may still be available inside the plugin.';
+    const indexed=current.data.total_for_plugin;
+    summary.textContent=indexed?list.length+' matching preset'+(list.length===1?'':'s')+(list.length>120?' · refine to see more':''):(current.data.catalogue_count?'No readable preset files for this plugin in the local catalogue ('+current.data.catalogue_count.toLocaleString()+' indexed). Check its own factory preset menu.':'Preset catalogue is empty. Reconnect the Plugin Companion and try again.');
     results.innerHTML=list.slice(0,120).map(r=>`<button type="button" class="preset-option" role="radio" data-preset-id="${escapeHtml(r.id)}" aria-checked="${preselected()?.id===r.id}">${escapeHtml(r.name)}<small>${escapeHtml(r.category)} · ${escapeHtml(r.formats.join(' / '))}</small></button>`).join('');
     results.querySelectorAll('[data-preset-id]').forEach(button=>button.onclick=()=>{
       const item=chainPresetRows[busId]?.data.rows.find(r=>r.id===button.dataset.presetId);
@@ -7396,7 +7406,7 @@ function renderReplacementList(busId){
   const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!panel)return;
   const q=panel.querySelector('.replacement-search').value.trim().toLowerCase(),stage=panel.querySelector('.replacement-stage').value,vendor=panel.querySelector('.replacement-vendor').value;
   const matches=allPlugins().map((p,i)=>({p,i})).filter(({p})=>pickerPluginMatches(p,q,stage,vendor));
-  panel.querySelector('.replacement-list').innerHTML=matches.length?STAGES.map(s=>{const group=matches.filter(({p})=>p.s===s.id);if(!group.length)return '';return `<section class="replacement-group" aria-label="${escapeHtml(s.label)}"><div class="replacement-group-title">${escapeHtml(s.label)}</div>${group.map(({p,i})=>{const pubName=p.p==='other'&&p.pLabel?p.pLabel:(PUBS[p.p]||PUBS.other)[0];return `<button type="button" class="replacement-option" role="radio" data-plugin-index="${i}" aria-checked="${chainReplacement[busId]===p}" onclick="selectChainReplacement('${escapeJs(busId)}',${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(s.label)}</span><span class="separator">·</span><span class="publisher">${escapeHtml(pubName)}</span></span></button>`}).join('')}</section>`}).join(''):'<div class="replacement-empty">No plugins match.</div>';
+  panel.querySelector('.replacement-list').innerHTML=matches.length?pickerGroups(matches).map(group=>`<section class="replacement-group" aria-label="${escapeHtml(group.label)}"><div class="replacement-group-title">${escapeHtml(group.label)}</div>${group.items.map(({p,i})=>`<button type="button" class="replacement-option" role="radio" data-plugin-index="${i}" aria-checked="${chainReplacement[busId]===p}" onclick="selectChainReplacement('${escapeJs(busId)}',${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(pluginStageLabel(p))}</span></span></button>`).join('')}</section>`).join(''):'<div class="replacement-empty">No plugins match.</div>';
 }
 function selectChainReplacement(busId,pluginIndex){
   const chosen=allPlugins()[pluginIndex],panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!chosen||!panel)return;
@@ -7595,6 +7605,11 @@ function pickerVendorOptions(){
   allPlugins().forEach(p=>{const key=getEffectivePubKey(p);vendors.set(key,getEffectivePubLabel(key));});
   return [...vendors].sort((a,b)=>a[1].localeCompare(b[1])).map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`).join('');
 }
+function pickerGroups(items){
+  const groups=new Map();
+  for(const item of items){const p=item.p, key=getEffectivePubKey(p);if(!groups.has(key))groups.set(key,{label:getEffectivePubLabel(key),items:[]});groups.get(key).items.push(item);}
+  return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label));
+}
 function pickerPluginMatches(p,q,stage,vendor){
   return (!stage||p.s===stage)&&(!vendor||getEffectivePubKey(p)===vendor)&&(!q||p.n.toLowerCase().includes(q)||chainPublisher(p).toLowerCase().includes(q));
 }
@@ -7607,7 +7622,7 @@ function renderPickerList(){
   const filtered=allPlugins().filter(p=>pickerPluginMatches(p,q,stage,vendor));
   const list=document.getElementById('pickerList');
   if(!filtered.length){list.innerHTML='<div style="padding:20px;text-align:center;color:#6b7280;font-size:13px;">No plugins match.</div>';return;}
-  list.innerHTML=STAGES.map(s=>{const plugins=filtered.filter(p=>p.s===s.id);if(!plugins.length)return '';return `<section class="picker-group" aria-label="${escapeHtml(s.label)}"><div class="picker-group-title">${escapeHtml(s.label)}</div>${plugins.map(p=>{const pubName=p.p==='other'&&p.pLabel?p.pLabel:(PUBS[p.p]||PUBS.other)[0],i=allPlugins().indexOf(p);return `<button type="button" class="plugin-option" onclick="addFromPicker(${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(s.label)}</span><span class="separator">·</span><span class="publisher">${escapeHtml(pubName)}</span></span></button>`}).join('')}</section>`}).join('');
+  list.innerHTML=pickerGroups(filtered.map(p=>({p,i:allPlugins().indexOf(p)}))).map(group=>`<section class="picker-group" aria-label="${escapeHtml(group.label)}"><div class="picker-group-title">${escapeHtml(group.label)}</div>${group.items.map(({p,i})=>`<button type="button" class="plugin-option" onclick="addFromPicker(${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(pluginStageLabel(p))}</span></span></button>`).join('')}</section>`).join('');
 }
 function addFromPicker(i){const p=allPlugins()[i];if(!p)return;STATE.chain[pickerActiveBus].push({n:p.n,p:p.p,s:p.s,...(p.pLabel?{pLabel:p.pLabel}:{})});renderChain();closePicker();saveState();}
 document.getElementById('pickerClose').onclick=closePicker;
