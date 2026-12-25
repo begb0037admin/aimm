@@ -212,7 +212,9 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 .collapsible .section-head h2{flex:1}
 .collapse-chev{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;color:#9ca3af;flex-shrink:0;margin-left:auto}
 .collapse-chev svg{width:14px;height:14px;display:block}
-.collapsible.collapsed .collapse-chev,.collapsible-stage.collapsed .collapse-chev{transform:rotate(-90deg)}
+.collapse-chev.aimm-disclosure::before{content:"−";font:600 18px/1 var(--aimm-font)}
+.collapsed .collapse-chev.aimm-disclosure::before{content:"+"}
+.collapsible.collapsed .collapse-chev,.collapsible-stage.collapsed .collapse-chev{transform:none}
 .collapsible.collapsed > .row-grid,.collapsible.collapsed > .tip-box,.collapsible-stage.collapsed > .stage-card-rows{display:none}
 .collapsible.collapsed .section-head{margin-bottom:0;border-bottom-color:transparent}
 .collapsible-stage.collapsed > h4{margin-bottom:0;padding-bottom:0;border-bottom-color:transparent}
@@ -516,7 +518,10 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 #mixbus .replacement-empty{padding:16px;color:#9aa0a6;text-align:center;font-size:14px}
 #mixbus .chain-edit-actions .save:disabled{opacity:.42;cursor:default}
 #mixbus .chain-edit-actions .save:disabled:hover{color:var(--mb-ink)}
-@media(max-width:560px){#pickerModal .modal-filters,#mixbus .replacement-filters{flex-wrap:wrap}#pickerModal .modal-filters select,#mixbus .replacement-filters select{flex:1 1 100%}}
+#pickerModal .modal-filters,#mixbus .replacement-filters{flex-wrap:wrap}
+#pickerModal .modal-filters input,#mixbus .replacement-filters input{flex:1 1 160px}
+#pickerModal .modal-filters select,#mixbus .replacement-filters select{flex:1 1 140px;max-width:100%}
+@media(max-width:560px){#pickerModal .modal-filters input,#mixbus .replacement-filters input{flex:1 1 100%}#pickerModal .modal-filters select,#mixbus .replacement-filters select{flex:1 1 120px}}
 .meter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .meter-card{background:#1f2937;border:1px solid #374151;border-radius:10px;padding:14px}
 .meter-card label{display:block;font-size:calc(var(--inv-text-scale, 1) * 11px);text-transform:uppercase;letter-spacing:.5px;color:#9ca3af;font-weight:600;margin-bottom:6px}
@@ -2557,8 +2562,9 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
 .settings-guide-heading{display:grid;gap:3px}
 .settings-guide-heading strong{color:var(--aimm-page-heading-color);font:500 var(--aimm-section-title-size)/var(--aimm-heading-line-height) var(--aimm-font-display);letter-spacing:var(--aimm-heading-letter-spacing)}
 .settings-guide-heading small{font-size:calc(var(--inv-text-scale, 1) * 12px);line-height:1.45;color:#a4aab3}
-.settings-guide-toggle{width:10px;height:10px;margin-left:auto;margin-right:3px;border-right:2px solid #a4aab3;border-bottom:2px solid #a4aab3;transform:rotate(45deg);}
-.settings-guide[open] .settings-guide-toggle{transform:rotate(225deg)}
+.settings-guide-toggle{display:grid;place-items:center;width:18px;height:18px;margin-left:auto;margin-right:3px;color:#a4aab3;font:600 18px/1 var(--aimm-font)}
+.settings-guide-toggle::before{content:"+"}
+.settings-guide[open] .settings-guide-toggle::before{content:"−"}
 .settings-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 16px 16px}
 .settings-guide-grid article{min-width:0;padding:14px 15px;background:#16181b;border:1px solid #30353a;border-radius:9px}
 .settings-guide-grid h4{margin:0 0 7px;color:#b9c1ff;font-size:calc(var(--inv-text-scale, 1) * 13px);line-height:1.4}
@@ -4426,14 +4432,15 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     #plugins .inv-vendor-toggle{border:0;background:transparent;color:#87919b;font-size:calc(var(--inv-text-scale, 1) * 15px);cursor:pointer;padding:3px 2px}
     /* Shared inventory chevrons: one visible 11px mark with a 2px stroke. */
     #plugins .inv-shell{--inv-chevron-size:11px;--inv-chevron-stroke:2px}
-    #plugins .inv-vst-filter>summary::after,#plugins .inv-tag-filter>summary::after{width:var(--inv-chevron-size);height:var(--inv-chevron-size);border-right:var(--inv-chevron-stroke) solid currentColor;border-bottom:var(--inv-chevron-stroke) solid currentColor;box-sizing:border-box}
+    #plugins .inv-vst-filter>summary::after,#plugins .inv-tag-filter>summary::after{content:"+";width:auto;height:auto;border:0;transform:none;margin:0;font:600 16px/1 var(--aimm-font)}
+    #plugins .inv-vst-filter[open]>summary::after,#plugins .inv-tag-filter[open]>summary::after{content:"−";transform:none;margin:0}
     #plugins .inv-view-menu>summary{gap:10px}
     #plugins .inv-view-menu>summary>span[aria-hidden="true"]{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;box-sizing:border-box;font-size:0;line-height:0}
-    #plugins .inv-view-menu>summary>span[aria-hidden="true"]::before{content:"";width:var(--inv-chevron-size);height:var(--inv-chevron-size);box-sizing:border-box;border-right:var(--inv-chevron-stroke) solid currentColor;border-bottom:var(--inv-chevron-stroke) solid currentColor;transform:rotate(45deg);margin:0 0 4px}
-    #plugins .inv-view-menu[open]>summary>span[aria-hidden="true"]::before{transform:rotate(225deg);margin:4px 0 0}
+    #plugins .inv-view-menu>summary>span[aria-hidden="true"]::before{content:"+";font:600 16px/1 var(--aimm-font)}
+    #plugins .inv-view-menu[open]>summary>span[aria-hidden="true"]::before{content:"−"}
     #plugins .inv-vendor-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;box-sizing:border-box;border:0;border-radius:6px;background:transparent;color:#87919b;font-size:0;line-height:0;cursor:pointer;padding:0}
-    #plugins .inv-vendor-toggle::before{content:"";width:var(--inv-chevron-size);height:var(--inv-chevron-size);box-sizing:border-box;border-right:var(--inv-chevron-stroke) solid currentColor;border-bottom:var(--inv-chevron-stroke) solid currentColor;transform:rotate(45deg);margin:0 0 4px}
-    #plugins .inv-vendor-toggle[aria-expanded="true"]::before{transform:rotate(225deg);margin:4px 0 0}
+    #plugins .inv-vendor-toggle::before{content:"+";font:600 18px/1 var(--aimm-font)}
+    #plugins .inv-vendor-toggle[aria-expanded="true"]::before{content:"−"}
     #plugins .inv-vendor.collapsed .inv-products,#plugins .inv-vendor.collapsed .inv-more{display:none}
     #plugins .inv-product{padding:10px 12px;border-bottom:1px solid #292e35;min-width:0}
     #plugins .inv-product:last-child{border-bottom:0}
@@ -5213,7 +5220,7 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
         <div class="inv-roots" id="invRoots" aria-label="Connected plug-in folders"></div>
         <div class="inv-status" id="invScanStatus" role="status"></div>
         <div class="inv-stats"><div class="inv-stat"><span>Installed products</span><strong id="invProductCount">—</strong><small>grouped by name and publisher</small></div><div class="inv-stat"><span>Format bundles</span><strong id="invBundleCount">—</strong><small>one plug-in may have several formats</small></div><div class="inv-stat"><span>Formats found</span><strong id="invFormatCount">—</strong><small>AU · VST2 · VST3 · CLAP</small></div></div>
-        <div class="inv-controls"><div class="inv-filters" id="invFormatFilters"><button class="inv-format on" type="button" data-inv-format="All">All formats</button><button class="inv-format" type="button" data-inv-format="AU">AU</button><details class="inv-vst-filter" id="invVstFilter"><summary class="inv-format" aria-label="VST format filter" title="Choose VST, VST3 or VST2. Press ~ to cycle supported format filters."><span id="invVstFilterLabel">VST</span></summary><div class="inv-vst-filter-menu" hidden role="group" aria-label="VST format"><button class="inv-vst-option" type="button" data-inv-vst-format="VST" title="VST, all formats"><span>VST (all formats)</span><span class="inv-vst-option-state">Not selected</span></button><button class="inv-vst-option" type="button" data-inv-vst-format="VST3" title="VST3 only"><span>VST3</span><span class="inv-vst-option-state">Not selected</span></button><button class="inv-vst-option" type="button" data-inv-vst-format="VST2" title="VST2 only"><span>VST2</span><span class="inv-vst-option-state">Not selected</span></button></div></details><button class="inv-format" type="button" data-inv-format="CLAP">CLAP</button></div><details class="inv-tag-filter" id="invTagFilter"><summary class="inv-btn" aria-label="Filter by your tags">My Tags <span id="invTagFilterCount">0</span></summary><div class="inv-tag-filter-menu" hidden><div class="inv-tag-filter-options" data-inv-tag-filter-options></div><div class="inv-tag-filter-actions"><button class="inv-btn" type="button" data-inv-new-tag>New tag</button><button class="inv-btn" type="button" data-inv-open-tag-manager>Plugin Tag Manager</button></div></div></details><div class="inv-active-tag-filters" id="invActiveTagFilters" hidden></div><label class="inv-search"><span class="inv-small">Find</span><input id="invSearch" type="search" placeholder="Plug-in or publisher…" autocomplete="off"></label><button class="inv-btn inv-cards-quick" type="button" id="invCardsQuickBtn" aria-pressed="false">Cards</button><details class="inv-view-menu" id="invViewMenu"><summary class="inv-btn" aria-label="View options" aria-expanded="false">View <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg></summary><div class="inv-view-panel" hidden role="group" aria-label="View options"><div class="inv-view-tools"><label>Layout<select id="invView" aria-label="Inventory layout"><option value="cards">Cards</option><option value="list">List</option><option value="ledger">Ledger</option></select></label><label>Sort<select id="invSort" aria-label="Sort inventory"><option value="vendor">Vendor</option><option value="product">Product</option><option value="format">Format</option><option value="version">Version</option></select></label></div><label class="inv-view-range"><span class="inv-view-range-head"><span>Brightness</span><output id="invBrightnessValue" for="invBrightness">100%</output></span><input id="invBrightness" type="range" min="80" max="120" step="5" value="100" aria-label="Dashboard brightness"></label><label class="inv-view-range"><span class="inv-view-range-head"><span>Text size</span><output id="invTextSizeValue" for="invTextSize">100%</output></span><input id="invTextSize" type="range" min="80" max="120" step="5" value="100" aria-label="Library text size"></label><div class="inv-view-options" role="group" aria-label="Display options"><label class="inv-view-option"><input id="invShowCategories" type="checkbox" checked> <span>Show category labels</span></label><label class="inv-view-option"><input id="invShowNotes" type="checkbox" checked> <span>Show notes and ratings</span></label><label class="inv-view-option"><input id="invShowHidden" type="checkbox"> <span>Show hidden plug-ins</span></label></div><div class="inv-view-collections"><div class="inv-view-collections-head"><span>Collections</span><small>Saved category + tag selections</small></div><select id="invCollectionSelect" aria-label="Apply a saved category and tag selection"><option value="">No saved collections</option></select><div class="inv-view-collections-buttons"><button class="inv-btn" type="button" data-inv-save-collection>Save current…</button><button class="inv-btn" type="button" data-inv-remove-collection disabled>Remove</button></div><form class="inv-view-collection-editor" id="invCollectionEditor" hidden><label for="invCollectionName">Collection name</label><input id="invCollectionName" name="collectionName" type="text" maxlength="60" autocomplete="off" required><div class="inv-view-collection-editor-buttons"><button class="inv-btn primary" type="submit">Save collection</button><button class="inv-btn" type="button" data-inv-collection-cancel>Cancel</button></div></form><div class="inv-view-collection-status" id="invCollectionStatus" role="status" aria-live="polite"></div><div class="inv-view-remove-confirm" id="invCollectionRemoveConfirm" hidden><span id="invCollectionRemoveText"></span><div class="inv-view-collection-editor-buttons"><button class="inv-btn" type="button" data-inv-collection-remove-confirm aria-describedby="invCollectionRemoveText">Remove collection</button><button class="inv-btn" type="button" data-inv-collection-remove-cancel>Cancel</button></div></div></div><div class="inv-view-actions"><button class="inv-btn" type="button" data-inv-collapse-all title="Collapse every publisher card">Collapse vendors</button><button class="inv-btn" type="button" data-inv-expand-all title="Expand every publisher card">Expand vendors</button></div></div></details></div>
+        <div class="inv-controls"><div class="inv-filters" id="invFormatFilters"><button class="inv-format on" type="button" data-inv-format="All">All formats</button><button class="inv-format" type="button" data-inv-format="AU">AU</button><details class="inv-vst-filter" id="invVstFilter"><summary class="inv-format" aria-label="VST format filter" title="Choose VST, VST3 or VST2. Press ~ to cycle supported format filters."><span id="invVstFilterLabel">VST</span></summary><div class="inv-vst-filter-menu" hidden role="group" aria-label="VST format"><button class="inv-vst-option" type="button" data-inv-vst-format="VST" title="VST, all formats"><span>VST (all formats)</span><span class="inv-vst-option-state">Not selected</span></button><button class="inv-vst-option" type="button" data-inv-vst-format="VST3" title="VST3 only"><span>VST3</span><span class="inv-vst-option-state">Not selected</span></button><button class="inv-vst-option" type="button" data-inv-vst-format="VST2" title="VST2 only"><span>VST2</span><span class="inv-vst-option-state">Not selected</span></button></div></details><button class="inv-format" type="button" data-inv-format="CLAP">CLAP</button></div><details class="inv-tag-filter" id="invTagFilter"><summary class="inv-btn" aria-label="Filter by your tags">My Tags <span id="invTagFilterCount">0</span></summary><div class="inv-tag-filter-menu" hidden><div class="inv-tag-filter-options" data-inv-tag-filter-options></div><div class="inv-tag-filter-actions"><button class="inv-btn" type="button" data-inv-new-tag>New tag</button><button class="inv-btn" type="button" data-inv-open-tag-manager>Plugin Tag Manager</button></div></div></details><div class="inv-active-tag-filters" id="invActiveTagFilters" hidden></div><label class="inv-search"><span class="inv-small">Find</span><input id="invSearch" type="search" placeholder="Plug-in or publisher…" autocomplete="off"></label><button class="inv-btn inv-cards-quick" type="button" id="invCardsQuickBtn" aria-pressed="false">Cards</button><details class="inv-view-menu" id="invViewMenu"><summary class="inv-btn" aria-label="View options" aria-expanded="false">View <span aria-hidden="true"></span></summary><div class="inv-view-panel" hidden role="group" aria-label="View options"><div class="inv-view-tools"><label>Layout<select id="invView" aria-label="Inventory layout"><option value="cards">Cards</option><option value="list">List</option><option value="ledger">Ledger</option></select></label><label>Sort<select id="invSort" aria-label="Sort inventory"><option value="vendor">Vendor</option><option value="product">Product</option><option value="format">Format</option><option value="version">Version</option></select></label></div><label class="inv-view-range"><span class="inv-view-range-head"><span>Brightness</span><output id="invBrightnessValue" for="invBrightness">100%</output></span><input id="invBrightness" type="range" min="80" max="120" step="5" value="100" aria-label="Dashboard brightness"></label><label class="inv-view-range"><span class="inv-view-range-head"><span>Text size</span><output id="invTextSizeValue" for="invTextSize">100%</output></span><input id="invTextSize" type="range" min="80" max="120" step="5" value="100" aria-label="Library text size"></label><div class="inv-view-options" role="group" aria-label="Display options"><label class="inv-view-option"><input id="invShowCategories" type="checkbox" checked> <span>Show category labels</span></label><label class="inv-view-option"><input id="invShowNotes" type="checkbox" checked> <span>Show notes and ratings</span></label><label class="inv-view-option"><input id="invShowHidden" type="checkbox"> <span>Show hidden plug-ins</span></label></div><div class="inv-view-collections"><div class="inv-view-collections-head"><span>Collections</span><small>Saved category + tag selections</small></div><select id="invCollectionSelect" aria-label="Apply a saved category and tag selection"><option value="">No saved collections</option></select><div class="inv-view-collections-buttons"><button class="inv-btn" type="button" data-inv-save-collection>Save current…</button><button class="inv-btn" type="button" data-inv-remove-collection disabled>Remove</button></div><form class="inv-view-collection-editor" id="invCollectionEditor" hidden><label for="invCollectionName">Collection name</label><input id="invCollectionName" name="collectionName" type="text" maxlength="60" autocomplete="off" required><div class="inv-view-collection-editor-buttons"><button class="inv-btn primary" type="submit">Save collection</button><button class="inv-btn" type="button" data-inv-collection-cancel>Cancel</button></div></form><div class="inv-view-collection-status" id="invCollectionStatus" role="status" aria-live="polite"></div><div class="inv-view-remove-confirm" id="invCollectionRemoveConfirm" hidden><span id="invCollectionRemoveText"></span><div class="inv-view-collection-editor-buttons"><button class="inv-btn" type="button" data-inv-collection-remove-confirm aria-describedby="invCollectionRemoveText">Remove collection</button><button class="inv-btn" type="button" data-inv-collection-remove-cancel>Cancel</button></div></div></div><div class="inv-view-actions"><button class="inv-btn" type="button" data-inv-collapse-all title="Collapse every publisher card">Collapse vendors</button><button class="inv-btn" type="button" data-inv-expand-all title="Expand every publisher card">Expand vendors</button></div></div></details></div>
         <div id="invVendorCheckActions" class="inv-controls" hidden><button class="inv-btn" type="button" data-inv-check-all>Mark all as checked</button><span id="invVendorCheckUndo" class="inv-small" role="status" hidden></span><button class="inv-btn" type="button" data-inv-check-undo hidden>Undo</button></div>
         <div id="vocalFavPanel" class="vocal-fav-panel" hidden></div>
         <div id="invInventory" aria-live="polite"></div>
@@ -5233,11 +5240,11 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     <button class="btn ghost sm" id="resetStarsBtn" title="Revert ⭐ top picks back to the built-in defaults" style="display:none"><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-refresh"/></svg> Reset stars</button>
     <span class="collapse-bar">
       <button class="pill-btn" type="button" onclick="expandAllIn('#plugins'); renderLibrary();" title="Expand every stage card on this tab">
-        <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg>
+        <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
         Expand all
       </button>
       <button class="pill-btn" type="button" onclick="collapseAllIn('#plugins'); renderLibrary();" title="Collapse every stage card to just its header">
-        <svg class="ic ic-16" aria-hidden="true" style="transform:rotate(-90deg)" viewBox="0 0 24 24"><use href="#i-chevron-up"/></svg>
+        <svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
         Collapse all
       </button>
     </span>
@@ -5509,7 +5516,8 @@ select,button,input,textarea{font-family:inherit;font-size:calc(var(--inv-text-s
     <div class="modal-header"><h3>Add plugin to <span id="pickerBusName">bus</span></h3><button class="close-btn" id="pickerClose" type="button" aria-label="Close plugin picker"><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
     <div class="modal-filters">
       <input type="text" id="pickerSearch" placeholder="Search your library…">
-      <select id="pickerStage"><option value="">All stages</option></select>
+      <select id="pickerStage" aria-label="Filter plugins by category"><option value="">All stages</option></select>
+      <select id="pickerVendor" aria-label="Filter plugins by vendor"><option value="">All vendors</option></select>
     </div>
     <div class="modal-body" id="pickerList"></div>
   </div>
@@ -5898,7 +5906,7 @@ window.AimmLocalPlayer={attach};
 })();
 
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('aimm-ready')));
-const AIMM_BUILD = '2026-12-23.1';
+const AIMM_BUILD = '2026-12-25.1';
 try { localStorage.removeItem('aiMixMastersHopeSttToken_v1'); } catch (_) {}
 (function(){
   try{
@@ -7245,11 +7253,22 @@ const AIMM_PRESET_MANUALS={
 };
 function chainPublisher(p){return p.p==='other'&&p.pLabel?p.pLabel:(PUBS[p.p]||PUBS.other)[0];}
 function presetNorm(value){return invNorm(value).replace(/ /g,'');}
-function presetLookupKey(publisher,plugin){return presetNorm(publisher)+'|'+presetNorm(plugin);}
+function presetVendorKey(publisher){const key=presetNorm(publisher);return key==='solidstatelogic'?'ssl':key;}
+function presetLookupKey(publisher,plugin){return presetVendorKey(publisher)+'|'+presetNorm(plugin);}
 function presetFolderName(publisher,plugin){
   const name=String(plugin||'').trim(),key=presetLookupKey(publisher,name);
   // Explicit catalogue-to-folder spelling aliases, not fuzzy or version guessing.
   const aliases={'sonnox|sonnoxoxfordeq':'Oxford EQ','sonnox|sonnoxoxforddynamics':'Oxford Dynamics','sonnox|sonnoxoxfordlimiter':'Oxford Limiter','sonnox|sonnoxoxfordinflator':'Oxford Inflator','softube|softubetape':'Tape','soundtoys|soundtoysdecapitator':'Decapitator','izotope|ozone12eq':'Ozone 12 Equalizer'};
+  const vendor=presetVendorKey(publisher);
+  if(vendor==='ikmultimedia'){
+    const moduleName=name.replace(/^T-RackS\s+(?!6$)/i,'').replace(/\s+v6$/i,'');
+    const map={'black76limitingamplifier':'Black 76','white2alevelingamplifier':'White 2A','vintagetubecompressorlimitermodel670':'VC-670','quadcomp':'Quad Compressor','quadlim':'Quad Limiter','eqp1avintagetubeprogramequalizer':'EQP-1A','optocompressor':'Opto Comp','linearphaseequalizer':'Linear Phase EQ','classiccompressor':'Classic Comp','classicequalizer':'Classic EQ','classicmultibandlimiter':'Classic Multi Band Limiter','csrplatereverb':'CSR Plate','csrhallreverb':'CSR Hall','csrroomreverb':'CSR Room','csrinversereverb':'CSR Inverse'};
+    return map[presetNorm(moduleName)]||moduleName;
+  }
+  if(vendor==='ssl'){
+    const map={'ssl360linkchannelstrip':'SSL 360 Link','ssldeessentialsdeess':'SSL DeEss','sslsbuscomp':'SSL autoBUS','sslsdynamics':'SSL autoDYN','sslseq':'SSL autoEQ'};
+    return map[presetNorm(name)]||name;
+  }
   return aliases[key]||name;
 }
 function presetManualFor(publisher,plugin){return AIMM_PRESET_MANUALS[presetLookupKey(publisher,presetFolderName(publisher,plugin))]||null;}
@@ -7265,7 +7284,8 @@ async function aimmPresetSearch(plugin,publisher,query=''){
     if(!response.ok)return {ok:false,reason:'Preset index unavailable; this companion may need the preset-capable update.',manual};
     const d=await response.json();
     if(d.ok!==true||d.schema_version!==1||!Array.isArray(d.rows))return {ok:false,reason:d.error||'Invalid preset index response'};
-    const rows=d.rows.filter(r=>r&&typeof r.id==='string'&&/^[0-9a-f]{20}$/.test(r.id)&&typeof r.name==='string'&&typeof r.category==='string'&&presetLookupKey(r.publisher,r.plugin)===presetLookupKey(publisher,folder));
+    const rows=d.rows.filter(r=>r&&typeof r.id==='string'&&/^[0-9a-f]{20}$/.test(r.id)&&typeof r.name==='string'&&typeof r.category==='string'&&Array.isArray(r.formats)&&presetLookupKey(r.publisher,presetFolderName(r.publisher,r.plugin))===presetLookupKey(publisher,folder));
+    if(d.rows.length&&!rows.length)return {ok:false,reason:'Preset index returned records for a different plugin or publisher.',manual};
     return {...d,plugin,folder_name:folder,rows,manual};
   }catch(e){return {ok:false,reason:'Preset index not connected.',manual};}
 }
@@ -7282,7 +7302,7 @@ function renderChainPresetPicker(busId){
     if(!current||current.plugin!==p)return;
     if(current.data.ok!==true){summary.textContent=current.data.reason||'Preset index not connected.';results.textContent='';return;}
     const norm=presetNorm(input.value),list=current.data.rows.filter(r=>!norm||presetNorm(r.name+' '+r.category).includes(norm));
-    summary.textContent=current.data.total_for_plugin?list.length+' matching preset'+(list.length===1?'':'s')+(list.length>120?' · refine to see more':''):'No indexed presets for this exact plugin yet.';
+    summary.textContent=current.data.total_for_plugin?list.length+' matching preset'+(list.length===1?'':'s')+(list.length>120?' · refine to see more':''):'No indexed presets for this exact plugin yet. Factory presets may still be available inside the plugin.';
     results.innerHTML=list.slice(0,120).map(r=>`<button type="button" class="preset-option" role="radio" data-preset-id="${escapeHtml(r.id)}" aria-checked="${preselected()?.id===r.id}">${escapeHtml(r.name)}<small>${escapeHtml(r.category)} · ${escapeHtml(r.formats.join(' / '))}</small></button>`).join('');
     results.querySelectorAll('[data-preset-id]').forEach(button=>button.onclick=()=>{
       const item=chainPresetRows[busId]?.data.rows.find(r=>r.id===button.dataset.presetId);
@@ -7362,7 +7382,7 @@ function renderChainPanel(busId){
   const coach=coachParts.length?`<aside class="chain-coach-note" aria-label="Hope's note"><span class="chain-coach-note-title">Hope’s note</span>${coachParts.map(part=>`<p>${escapeHtml(part.value)}</p>`).join('')}</aside>`:'';
   const body=editing?(settings?`<div class="chain-settings">${settings}</div>`:''):(settings||coach?`<div class="chain-panel-body${coach?'':' no-coach-note'}"><div class="chain-settings">${settings}</div>${coach}</div>`:'');
   const restore=p.notesOrig!==undefined?`<button type="button" class="restore" onclick="restoreChainNotes('${escapeJs(busId)}',${idx})">Back to Hope's suggestion</button>`:'';
-  const replacement=editing?`<div class="replacement-filters"><input type="text" class="replacement-search" placeholder="Search your library…" aria-label="Search replacement plugins" oninput="renderReplacementList('${escapeJs(busId)}')"><select class="replacement-stage" aria-label="Filter replacement plugins by stage" onchange="renderReplacementList('${escapeJs(busId)}')"><option value="">All stages</option>${STAGES.map(s=>`<option value="${escapeHtml(s.id)}"${s.id===p.s?' selected':''}>${escapeHtml(s.label)}</option>`).join('')}</select></div><div class="replacement-list" role="radiogroup" aria-label="Replacement plugins"></div>`:'';
+  const replacement=editing?`<div class="replacement-filters"><input type="text" class="replacement-search" placeholder="Search your library…" aria-label="Search replacement plugins" oninput="renderReplacementList('${escapeJs(busId)}')"><select class="replacement-stage" aria-label="Filter replacement plugins by stage" onchange="renderReplacementList('${escapeJs(busId)}')"><option value="">All stages</option>${STAGES.map(s=>`<option value="${escapeHtml(s.id)}"${s.id===p.s?' selected':''}>${escapeHtml(s.label)}</option>`).join('')}</select><select class="replacement-vendor" aria-label="Filter replacement plugins by vendor" onchange="renderReplacementList('${escapeJs(busId)}')"><option value="">All vendors</option>${pickerVendorOptions()}</select></div><div class="replacement-list" role="radiogroup" aria-label="Replacement plugins"></div>`:'';
   const actions=editing?`<div class="chain-edit-actions"><button type="button" class="save" ${parts.length||chainReplacement[busId]||Object.hasOwn(chainPresetDraft,busId)?'':'disabled'} onclick="saveChainNotes('${escapeJs(busId)}',${idx})">Save</button><button type="button" class="cancel" onclick="cancelChainNotes('${escapeJs(busId)}')">Cancel</button>${restore}</div>`:'';
   const meta=editing?'':restore||(!parts.length&&!p.preset?'<span class="chain-settings-empty">Waiting for Hope\'s suggestion</span>':'');
   return `<div class="chain-panel" data-bus="${escapeHtml(busId)}" onkeydown="chainPanelKeydown(event,'${escapeJs(busId)}',${idx})">${head}${presetChip}${body}${presetPicker}${replacement}${meta?`<div class="chain-panel-meta${parts.length?' has-settings':''}">${meta}</div>`:''}${actions}</div>`;
@@ -7374,8 +7394,8 @@ function editChainNotes(busId,idx){const p=STATE.chain[busId]?.[idx];if(!p)retur
 function cancelChainNotes(busId){delete chainEditing[busId];delete chainReplacement[busId];delete chainPresetDraft[busId];delete chainPresetRows[busId];renderChain()}
 function renderReplacementList(busId){
   const panel=document.querySelector(`#busGrid .chain-panel[data-bus="${busId}"]`);if(!panel)return;
-  const q=panel.querySelector('.replacement-search').value.trim().toLowerCase(),stage=panel.querySelector('.replacement-stage').value;
-  const matches=allPlugins().map((p,i)=>({p,i})).filter(({p})=>(!stage||p.s===stage)&&(!q||p.n.toLowerCase().includes(q)));
+  const q=panel.querySelector('.replacement-search').value.trim().toLowerCase(),stage=panel.querySelector('.replacement-stage').value,vendor=panel.querySelector('.replacement-vendor').value;
+  const matches=allPlugins().map((p,i)=>({p,i})).filter(({p})=>pickerPluginMatches(p,q,stage,vendor));
   panel.querySelector('.replacement-list').innerHTML=matches.length?STAGES.map(s=>{const group=matches.filter(({p})=>p.s===s.id);if(!group.length)return '';return `<section class="replacement-group" aria-label="${escapeHtml(s.label)}"><div class="replacement-group-title">${escapeHtml(s.label)}</div>${group.map(({p,i})=>{const pubName=p.p==='other'&&p.pLabel?p.pLabel:(PUBS[p.p]||PUBS.other)[0];return `<button type="button" class="replacement-option" role="radio" data-plugin-index="${i}" aria-checked="${chainReplacement[busId]===p}" onclick="selectChainReplacement('${escapeJs(busId)}',${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(s.label)}</span><span class="separator">·</span><span class="publisher">${escapeHtml(pubName)}</span></span></button>`}).join('')}</section>`}).join(''):'<div class="replacement-empty">No plugins match.</div>';
 }
 function selectChainReplacement(busId,pluginIndex){
@@ -7570,13 +7590,21 @@ function revertLastFill(){
   const sel=document.getElementById('pickerStage');
   STAGES.forEach(s=>sel.innerHTML+=`<option value="${s.id}">${s.label.replace(/^[^A-Za-z]+/,'')}</option>`);
 }
+function pickerVendorOptions(){
+  const vendors=new Map();
+  allPlugins().forEach(p=>{const key=getEffectivePubKey(p);vendors.set(key,getEffectivePubLabel(key));});
+  return [...vendors].sort((a,b)=>a[1].localeCompare(b[1])).map(([key,label])=>`<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`).join('');
+}
+function pickerPluginMatches(p,q,stage,vendor){
+  return (!stage||p.s===stage)&&(!vendor||getEffectivePubKey(p)===vendor)&&(!q||p.n.toLowerCase().includes(q)||chainPublisher(p).toLowerCase().includes(q));
+}
 let pickerActiveBus=null;
-function openPicker(busId){pickerActiveBus=busId;document.getElementById('pickerBusName').textContent=BUSES.find(b=>b.id===busId).label;document.getElementById('pickerModal').classList.add('open');document.getElementById('pickerSearch').value='';document.getElementById('pickerStage').value='';renderPickerList();setTimeout(()=>document.getElementById('pickerSearch').focus(),50);}
+function openPicker(busId){pickerActiveBus=busId;document.getElementById('pickerBusName').textContent=BUSES.find(b=>b.id===busId).label;document.getElementById('pickerModal').classList.add('open');document.getElementById('pickerSearch').value='';document.getElementById('pickerStage').value='';document.getElementById('pickerVendor').innerHTML='<option value=>All vendors</option>'+pickerVendorOptions();renderPickerList();setTimeout(()=>document.getElementById('pickerSearch').focus(),50);}
 function closePicker(){document.getElementById('pickerModal').classList.remove('open');}
 function renderPickerList(){
   const q=document.getElementById('pickerSearch').value.trim().toLowerCase();
-  const stage=document.getElementById('pickerStage').value;
-  const filtered=allPlugins().filter(p=>{if(stage&&p.s!==stage)return false;if(q&&!p.n.toLowerCase().includes(q))return false;return true;});
+  const stage=document.getElementById('pickerStage').value,vendor=document.getElementById('pickerVendor').value;
+  const filtered=allPlugins().filter(p=>pickerPluginMatches(p,q,stage,vendor));
   const list=document.getElementById('pickerList');
   if(!filtered.length){list.innerHTML='<div style="padding:20px;text-align:center;color:#6b7280;font-size:13px;">No plugins match.</div>';return;}
   list.innerHTML=STAGES.map(s=>{const plugins=filtered.filter(p=>p.s===s.id);if(!plugins.length)return '';return `<section class="picker-group" aria-label="${escapeHtml(s.label)}"><div class="picker-group-title">${escapeHtml(s.label)}</div>${plugins.map(p=>{const pubName=p.p==='other'&&p.pLabel?p.pLabel:(PUBS[p.p]||PUBS.other)[0],i=allPlugins().indexOf(p);return `<button type="button" class="plugin-option" onclick="addFromPicker(${i})"><span class="name">${escapeHtml(p.n)}</span><span class="option-meta"><span class="stage">${escapeHtml(s.label)}</span><span class="separator">·</span><span class="publisher">${escapeHtml(pubName)}</span></span></button>`}).join('')}</section>`}).join('');
@@ -7586,6 +7614,7 @@ document.getElementById('pickerClose').onclick=closePicker;
 document.getElementById('pickerModal').onclick=e=>{if(e.target.id==='pickerModal')closePicker();};
 document.getElementById('pickerSearch').oninput=renderPickerList;
 document.getElementById('pickerStage').onchange=renderPickerList;
+document.getElementById('pickerVendor').onchange=renderPickerList;
 document.getElementById('pickerModal').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePicker();}});
 
 // ========== LIBRARY RENDER ==========
@@ -7702,7 +7731,7 @@ function applyCollapsedStatic(){
   });
 }
 // Shared chevron SVG markup for the collapse toggle indicator.
-const COLLAPSE_CHEV_SVG = '<span class="collapse-chev" aria-hidden="true"><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-down"/></svg></span>';
+const COLLAPSE_CHEV_SVG = '<span class="collapse-chev aimm-disclosure" aria-hidden="true"></span>';
 
 // ========== LOCAL PLUGIN INVENTORY SCAN ==========
 const INV_SYNTHETIC_PREVIEW=(()=>{
@@ -9772,8 +9801,8 @@ function invRenderInventory(){
       const fav=invIsFavorite(group.name,group.vendor);
       return '<div class="inv-product extra"><div class="inv-product-line"><span class="inv-name">'+invEsc(group.name)+'</span>'+(invGetProductActions(vendor,group.name).hidden===true?'<span class="inv-hidden-badge" aria-label="Hidden from the main library">Hidden</span>':"")+'<span class="inv-version">'+invProductTileHeaderVersion(group,versions)+'</span>'+invVendorCheckActionHTML(group)+'<button type="button" class="inv-fav'+(fav?' on':'')+'" data-inv-fav="'+invEsc(group.name)+'" data-inv-fav-vendor="'+invEsc(vendor)+'" title="Toggle favorite" aria-label="Favorite '+invEsc(group.name)+'" aria-pressed="'+String(fav)+'">'+(fav?'<svg class="ic ic-16 ic-solid" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-star"/></svg>':'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-star"/></svg>')+'</button><button type="button" class="inv-product-actions" data-inv-product-action="'+invEsc(JSON.stringify({vendor,name:group.name,category,hubUrl,websiteUrl,websiteLabel,versions:Array.from(group.versions).sort(),version:Array.from(group.versions).length===1?Array.from(group.versions)[0]:""}))+'" aria-haspopup="menu" aria-expanded="false" aria-label="Plugin actions for '+invEsc(group.name)+'" title="Plugin actions"><svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-more"/></svg></button></div>'+''+'<div class="inv-meta inv-category-label">'+invEsc(category)+'</div>'+invProductUserMetaHTML(vendor,group.name)+'<div class="inv-formats">'+formatsHTML+'</div></div>';
     }).join("");
-    const more=items.length>4?'<button class="inv-more" type="button" data-inv-more aria-expanded="'+String(expanded)+'">'+(expanded?"Show fewer plug-ins":'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> '+(items.length-4)+" more plug-ins")+'</button>':"";
-    return '<section class="inv-vendor'+(expanded?" expanded":"")+(collapsed?" collapsed":"")+'" data-inv-vendor="'+invEsc(vendorKey)+'"><div class="inv-vendor-head"><span class="inv-logo '+tone+'"><span>'+invEsc(initials)+'</span>'+logo+'</span><span class="inv-vendor-name"><strong>'+invEsc(vendor)+'</strong><small>'+(domain?invEsc(domain)+' · ':'')+items.length+' '+(items.length===1?'plug-in':'plug-ins')+'</small></span><span class="inv-vendor-count">'+items.length+'</span><button type="button" class="inv-vendor-toggle" data-inv-toggle aria-label="Toggle '+invEsc(vendor)+' card" aria-expanded="'+String(!collapsed)+'" title="'+(collapsed?"Expand":"Collapse")+' publisher">'+(collapsed?'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-right"/></svg>':'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-up"/></svg>')+'</button></div><div class="inv-products">'+visible+hidden+'</div>'+more+actionsHTML+'</section>';
+    const more=items.length>4?'<button class="inv-more" type="button" data-inv-more aria-expanded="'+String(expanded)+'">'+(expanded?'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg> Show fewer plug-ins':'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> '+(items.length-4)+" more plug-ins")+'</button>':"";
+    return '<section class="inv-vendor'+(expanded?" expanded":"")+(collapsed?" collapsed":"")+'" data-inv-vendor="'+invEsc(vendorKey)+'"><div class="inv-vendor-head"><span class="inv-logo '+tone+'"><span>'+invEsc(initials)+'</span>'+logo+'</span><span class="inv-vendor-name"><strong>'+invEsc(vendor)+'</strong><small>'+(domain?invEsc(domain)+' · ':'')+items.length+' '+(items.length===1?'plug-in':'plug-ins')+'</small></span><span class="inv-vendor-count">'+items.length+'</span><button type="button" class="inv-vendor-toggle" data-inv-toggle aria-label="Toggle '+invEsc(vendor)+' card" aria-expanded="'+String(!collapsed)+'" title="'+(collapsed?"Expand":"Collapse")+' publisher">'+''+'</button></div><div class="inv-products">'+visible+hidden+'</div>'+more+actionsHTML+'</section>';
   }).join("")+'</div>';
   host.querySelectorAll("[data-inv-fav]").forEach(button=>button.addEventListener("click",()=>{
     const name=button.getAttribute("data-inv-fav");
@@ -9786,7 +9815,7 @@ function invRenderInventory(){
     const card=button.closest(".inv-vendor");if(!card)return;
     const key=card.getAttribute("data-inv-vendor"),expanded=card.classList.toggle("expanded");
     if(expanded)INV_EXPANDED_VENDORS.add(key);else INV_EXPANDED_VENDORS.delete(key);
-    button.innerHTML=expanded?"Show fewer plug-ins":'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> '+(card.querySelectorAll(".inv-product").length-4)+" more plug-ins";
+    button.innerHTML=expanded?'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg> Show fewer plug-ins':'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-plus"/></svg> '+(card.querySelectorAll(".inv-product").length-4)+" more plug-ins";
     button.setAttribute("aria-expanded",String(expanded));
     invLayoutTiles(host);
   }));
@@ -9794,7 +9823,7 @@ function invRenderInventory(){
     const card=button.closest(".inv-vendor");if(!card)return;
     const key=card.getAttribute("data-inv-vendor"),collapsed=card.classList.toggle("collapsed");
     if(collapsed)INV_COLLAPSED_VENDORS.add(key);else INV_COLLAPSED_VENDORS.delete(key);
-    button.innerHTML=collapsed?'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-right"/></svg>':'<svg class="ic ic-16" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chevron-up"/></svg>';
+    button.textContent='';
     button.setAttribute("aria-label","Toggle "+card.querySelector(".inv-vendor-name strong").textContent+" card");
     button.title=(collapsed?"Expand":"Collapse")+" publisher";
     button.setAttribute("aria-expanded",String(!collapsed));
