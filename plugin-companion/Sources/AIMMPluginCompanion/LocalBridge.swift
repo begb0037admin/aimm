@@ -133,7 +133,7 @@ final class LocalBridge: @unchecked Sendable {
         switch (request.method, path) {
         case ("GET", "/status"):
             let (inventory, scanning) = store.snapshot()
-            send(200, body: Status(app: "AIMM Plugin Companion", version: "0.2.1", actions: true, presets: true, scanning: scanning, lastScanAt: inventory.scannedAt), origin: origin, connection: connection)
+            send(200, body: Status(app: "AIMM Plugin Companion", version: "0.2.2", actions: true, presets: true, scanning: scanning, lastScanAt: inventory.scannedAt), origin: origin, connection: connection)
         case ("GET", "/inventory"):
             send(200, body: store.snapshot().0, origin: origin, connection: connection)
         case ("GET", "/presets"):
